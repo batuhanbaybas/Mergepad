@@ -20,7 +20,13 @@ const detailSchema = z.object({
   committedAt: z.string(),
   files: changedFileSchema.array(),
 });
-const branchSchema = z.object({ name: z.string(), isProtected: z.boolean() });
+const branchSchema = z.object({
+  name: z.string(),
+  isProtected: z.boolean(),
+  isDefault: z.boolean(),
+  sha: z.string(),
+});
+export type BranchInfo = z.infer<typeof branchSchema>;
 const eventSchema = z.object({
   id: z.string(),
   actor: z.string(),
@@ -53,6 +59,7 @@ export interface HistoryEntry {
   detail: string;
   badge?: string;
   to?: Destination;
+  branch?: BranchInfo;
 }
 
 const when = (value: string) => new Date(value).toLocaleString();
@@ -91,15 +98,18 @@ export async function listBranches(
   target: HistoryTarget,
 ): Promise<HistoryEntry[]> {
   const response = await run("list_branches", target);
+  // The default branch first, then the protected ones.
+  const rank = (b: BranchInfo) => (b.isDefault ? 0 : b.isProtected ? 1 : 2);
   return branchSchema
     .array()
     .parse(response)
-    .map((branch) => ({
-      key: branch.name,
-      title: branch.name,
-      detail: branch.isProtected ? "Protected branch" : "Branch",
-      to: { type: "branch", name: branch.name },
-    }));
+    .sort((a, b) => rank(a) - rank(b))
+    .map((branch) => ({ key: branch.name, title: branch.name, detail: "", branch }));
+}
+
+/** The app refuses protected, default and since-changed branches. */
+export async function deleteBranch(target: HistoryTarget, branch: BranchInfo) {
+  await run("delete_branch", target, { name: branch.name, seenSha: branch.sha });
 }
 
 export async function listEvents(

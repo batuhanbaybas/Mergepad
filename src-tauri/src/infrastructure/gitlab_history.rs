@@ -1,11 +1,13 @@
 use serde::Deserialize;
 
 use super::gitlab::GitLab;
+use super::gitlab_branches::{BranchResponse, branch};
 use super::gitlab_detail::{DiffResponse, file};
 use super::gitlab_events::{EventResponse, event};
 use super::http;
+use crate::domain::branch::Branch;
 use crate::domain::error::ProviderError;
-use crate::domain::history::{Branch, Commit, CommitDetail, CommitId, Event, HistoryProvider};
+use crate::domain::history::{Commit, CommitDetail, CommitId, Event, HistoryProvider};
 use crate::domain::pull_request::RepositoryRef;
 
 #[derive(Deserialize)]
@@ -22,12 +24,6 @@ struct CommitFull {
     message: String,
     author_name: String,
     committed_date: String,
-}
-
-#[derive(Deserialize)]
-struct BranchResponse {
-    name: String,
-    protected: bool,
 }
 
 impl HistoryProvider for GitLab {
@@ -65,13 +61,7 @@ impl HistoryProvider for GitLab {
         );
         let found: Vec<BranchResponse> =
             http::get_all_pages(self.client(), self.url(&path)?, &self.headers()?).await?;
-        Ok(found
-            .into_iter()
-            .map(|item| Branch {
-                name: item.name,
-                is_protected: item.protected,
-            })
-            .collect())
+        Ok(found.into_iter().map(branch).collect())
     }
 
     async fn events(&self, repository: &RepositoryRef) -> Result<Vec<Event>, ProviderError> {

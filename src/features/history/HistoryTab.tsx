@@ -1,8 +1,8 @@
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/atoms/button";
+import { BranchList } from "./BranchList";
 import { HistoryList } from "./HistoryList";
 import {
-  listBranches,
   listCommits,
   listEvents,
   type Destination,
@@ -28,10 +28,6 @@ export function HistoryTab(props: Props) {
         : "Latest 50 commits on the default branch",
       load: () => listCommits(repository, branch),
     },
-    branches: {
-      note: "All branches",
-      load: () => listBranches(repository),
-    },
     events: {
       note: "Latest 50 events. The provider may report them with a delay",
       load: () => listEvents(repository),
@@ -53,11 +49,19 @@ export function HistoryTab(props: Props) {
           <X />
         </Button>
       )}
-      <HistoryList
-        queryKey={kind === "commits" ? [...key, branch ?? ""] : key}
-        {...sources[kind]}
-        onSelect={onSelect}
-      />
+      {kind === "branches" ? (
+        <BranchList
+          queryKey={key}
+          repository={repository}
+          onOpen={(name) => onSelect({ type: "branch", name })}
+        />
+      ) : (
+        <HistoryList
+          queryKey={kind === "commits" ? [...key, branch ?? ""] : key}
+          {...sources[kind]}
+          onSelect={onSelect}
+        />
+      )}
     </div>
   );
 }

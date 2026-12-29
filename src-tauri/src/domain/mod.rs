@@ -1,4 +1,5 @@
 pub mod auth;
+pub mod branch;
 pub mod error;
 pub mod history;
 pub mod line_comment;

@@ -21,4 +21,7 @@ pub enum ProviderError {
     InvalidResponse,
     /// The provider did not accept what was sent.
     Rejected,
+    ProtectedBranch,
+    /// The branch has commits the user has not seen.
+    BranchMoved,
 }

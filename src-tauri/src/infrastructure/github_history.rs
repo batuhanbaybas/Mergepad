@@ -1,12 +1,14 @@
 use serde::Deserialize;
 
 use super::github::GitHub;
+use super::github_branches::{BranchResponse, branch};
 use super::github_detail::{FileResponse, file};
 use super::github_events::{EventResponse, event};
 use super::github_pulls::{User, login};
 use super::http;
+use crate::domain::branch::Branch;
 use crate::domain::error::ProviderError;
-use crate::domain::history::{Branch, Commit, CommitDetail, CommitId, Event, HistoryProvider};
+use crate::domain::history::{Commit, CommitDetail, CommitId, Event, HistoryProvider};
 use crate::domain::pull_request::RepositoryRef;
 
 #[derive(Deserialize)]
@@ -37,12 +39,6 @@ struct CommitDetailResponse {
     author: Option<User>,
     #[serde(default)]
     files: Vec<FileResponse>,
-}
-
-#[derive(Deserialize)]
-struct BranchResponse {
-    name: String,
-    protected: bool,
 }
 
 impl HistoryProvider for GitHub {
@@ -83,12 +79,10 @@ impl HistoryProvider for GitHub {
         let path = format!("repos/{}/branches?per_page=100", repository.full_name());
         let found: Vec<BranchResponse> =
             http::get_all_pages(self.client(), self.url(&path)?, &self.headers()?).await?;
+        let default = self.default_branch(repository).await?;
         Ok(found
             .into_iter()
-            .map(|item| Branch {
-                name: item.name,
-                is_protected: item.protected,
-            })
+            .map(|item| branch(item, &default))
             .collect())
     }
 

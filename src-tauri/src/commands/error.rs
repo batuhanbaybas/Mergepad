@@ -22,6 +22,8 @@ pub enum CommandError {
     Unavailable,
     InvalidResponse,
     Rejected,
+    ProtectedBranch,
+    BranchMoved,
 }
 
 impl From<ProviderError> for CommandError {
@@ -42,6 +44,8 @@ impl From<ProviderError> for CommandError {
             ProviderError::Unavailable => Self::Unavailable,
             ProviderError::InvalidResponse => Self::InvalidResponse,
             ProviderError::Rejected => Self::Rejected,
+            ProviderError::ProtectedBranch => Self::ProtectedBranch,
+            ProviderError::BranchMoved => Self::BranchMoved,
         }
     }
 }

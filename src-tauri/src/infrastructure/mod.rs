@@ -1,5 +1,6 @@
 pub mod config;
 pub mod github;
+mod github_branches;
 mod github_comments;
 mod github_detail;
 mod github_events;
@@ -8,6 +9,7 @@ mod github_history;
 mod github_pulls;
 mod github_review;
 pub mod gitlab;
+mod gitlab_branches;
 mod gitlab_comments;
 mod gitlab_detail;
 mod gitlab_events;

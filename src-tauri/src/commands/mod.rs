@@ -1,4 +1,5 @@
 pub mod auth;
+pub mod branches;
 pub mod comments;
 mod comments_dto;
 pub mod error;

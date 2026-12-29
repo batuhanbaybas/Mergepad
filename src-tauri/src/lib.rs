@@ -23,6 +23,7 @@ pub fn run() {
             commands::review::set_thread_resolved,
             commands::review::add_comment,
             commands::review::submit_review,
+            commands::branches::delete_branch,
             commands::history::list_commits,
             commands::history::get_commit,
             commands::history::list_branches,
