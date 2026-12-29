@@ -14,7 +14,8 @@ TypeScript.
 - Open the last repository automatically on launch
 - List open pull/merge requests of one repository
 - Read the description, changed files with diffs, and comments
-- See recent commits, branches and repository activity
+- See recent commits with their diffs, branches and repository activity, all
+  inside the app
 
 Not there yet: notifications, background sync, writing reviews.
 

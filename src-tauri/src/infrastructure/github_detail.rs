@@ -17,7 +17,7 @@ struct DetailResponse {
 }
 
 #[derive(Deserialize)]
-struct FileResponse {
+pub(super) struct FileResponse {
     filename: String,
     previous_filename: Option<String>,
     status: String,
@@ -38,7 +38,7 @@ struct CommentResponse {
     state: Option<String>,
 }
 
-fn file(item: FileResponse) -> ChangedFile {
+pub(super) fn file(item: FileResponse) -> ChangedFile {
     ChangedFile {
         status: match item.status.as_str() {
             "added" => FileStatus::Added,

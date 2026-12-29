@@ -9,6 +9,7 @@ import {
   RepositoryPicker,
   restoreLastRepository,
 } from "@/features/repositories";
+import { CommitPage } from "./CommitPage";
 import { PullRequestPage } from "./PullRequestPage";
 import { PullRequestsPage } from "./PullRequestsPage";
 import { repositoryTabs, type RepositoryTab } from "./RepositoryTabs";
@@ -36,8 +37,9 @@ const pullRequestsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/pull-requests",
   component: PullRequestsPage,
-  validateSearch: (search): { tab?: RepositoryTab } => ({
+  validateSearch: (search): { tab?: RepositoryTab; branch?: string } => ({
     tab: repositoryTabs.find((tab) => tab === search.tab),
+    branch: typeof search.branch === "string" ? search.branch : undefined,
   }),
 });
 
@@ -47,7 +49,14 @@ const pullRequestRoute = createRoute({
   component: PullRequestPage,
 });
 
+const commitRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/commits/$sha",
+  component: CommitPage,
+});
+
 const routeTree = rootRoute.addChildren([
+  commitRoute,
   indexRoute,
   pullRequestsRoute,
   pullRequestRoute,

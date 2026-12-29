@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use crate::domain::history::{Event, EventKind};
+use crate::domain::history::{Event, EventKind, EventTarget};
 
 #[derive(Deserialize)]
 struct Actor {
@@ -10,6 +10,8 @@ struct Actor {
 #[derive(Deserialize)]
 struct Numbered {
     number: u64,
+    /// Present on an issue that is really a pull request.
+    pull_request: Option<serde::de::IgnoredAny>,
 }
 
 #[derive(Deserialize)]
@@ -45,9 +47,15 @@ pub(super) fn event(item: EventResponse) -> Event {
     let reference = payload.reference.unwrap_or_default();
     let reference = reference.trim_start_matches("refs/heads/");
     let ref_type = payload.ref_type.unwrap_or_default();
-    let number = payload
+    let pull_number = payload
         .number
         .or(payload.pull_request.map(|p| p.number))
+        .or(payload
+            .issue
+            .as_ref()
+            .filter(|i| i.pull_request.is_some())
+            .map(|i| i.number));
+    let number = pull_number
         .or(payload.issue.map(|i| i.number))
         .unwrap_or_default();
     let ref_kind = if ref_type == "tag" {
@@ -74,7 +82,19 @@ pub(super) fn event(item: EventResponse) -> Event {
         }
         other => (EventKind::Other, other.trim_end_matches("Event").to_owned()),
     };
+    let target = match kind {
+        EventKind::Push | EventKind::Branch
+            if item.kind != "DeleteEvent" && !reference.starts_with("refs/") =>
+        {
+            Some(EventTarget::Branch(reference.to_owned()))
+        }
+        EventKind::PullRequest | EventKind::Review | EventKind::Comment => {
+            pull_number.map(EventTarget::PullRequest)
+        }
+        _ => None,
+    };
     Event {
+        target,
         id: item.id,
         actor: item.actor.login,
         kind,
@@ -99,6 +119,7 @@ mod tests {
     fn describes_pushes_and_tags() {
         let push = map("PushEvent", json!({"ref": "refs/heads/main"}));
         assert_eq!(push.summary, "pushed to main");
+        assert_eq!(push.target, Some(EventTarget::Branch("main".to_owned())));
         let tag = map("CreateEvent", json!({"ref": "v1", "ref_type": "tag"}));
         assert_eq!(tag.kind, EventKind::Tag);
     }

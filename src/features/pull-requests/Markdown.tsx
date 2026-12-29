@@ -1,10 +1,9 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { openExternal } from "@/infrastructure/tauri/openExternal";
 
 /**
  * Renders untrusted text. Raw HTML is not rendered, images are not fetched
- * (they can track the reader), and links never navigate the app window.
+ * (they can track the reader), and links are shown but never followed.
  */
 export function Markdown({ text }: { text: string }) {
   return (
@@ -14,24 +13,14 @@ export function Markdown({ text }: { text: string }) {
         skipHtml
         components={{
           a: ({ href, children }) => (
-            <button
-              type="button"
-              title={href}
-              className="underline underline-offset-2"
-              onClick={() => void openExternal(href ?? "")}
-            >
+            <span title={href} className="underline underline-offset-2">
               {children}
-            </button>
+            </span>
           ),
-          img: ({ alt, src }) => (
-            <button
-              type="button"
-              title={String(src)}
-              className="underline underline-offset-2"
-              onClick={() => void openExternal(String(src ?? ""))}
-            >
-              Image: {alt || "open in browser"}
-            </button>
+          img: ({ alt }) => (
+            <span className="text-muted-foreground">
+              [Image not loaded{alt ? `: ${alt}` : ""}]
+            </span>
           ),
         }}
       >

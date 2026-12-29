@@ -1,10 +1,14 @@
-import { ExternalLink } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/atoms/badge";
-import { openExternal } from "@/infrastructure/tauri/openExternal";
-import type { HistoryEntry } from "./historyService";
+import type { Destination, HistoryEntry } from "./historyService";
 
-export function HistoryRow({ entry }: { entry: HistoryEntry }) {
-  const { title, detail, badge, url } = entry;
+interface Props {
+  entry: HistoryEntry;
+  onSelect: (to: Destination) => void;
+}
+
+export function HistoryRow({ entry, onSelect }: Props) {
+  const { title, detail, badge, to } = entry;
   const content = (
     <>
       <span className="min-w-0 flex-1">
@@ -22,14 +26,14 @@ export function HistoryRow({ entry }: { entry: HistoryEntry }) {
 
   return (
     <li>
-      {url ? (
+      {to ? (
         <button
           type="button"
           className={`${layout} cursor-pointer hover:bg-accent`}
-          onClick={() => void openExternal(url)}
+          onClick={() => onSelect(to)}
         >
           {content}
-          <ExternalLink className="size-4 shrink-0 text-muted-foreground" />
+          <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
         </button>
       ) : (
         <div className={layout}>{content}</div>

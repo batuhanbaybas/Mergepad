@@ -1,10 +1,16 @@
 use serde::Deserialize;
 
-use crate::domain::history::{Event, EventKind};
+use crate::domain::history::{Event, EventKind, EventTarget};
 
 #[derive(Deserialize)]
 struct Author {
     username: String,
+}
+
+#[derive(Deserialize)]
+struct Note {
+    noteable_type: String,
+    noteable_iid: Option<u64>,
 }
 
 #[derive(Deserialize)]
@@ -24,10 +30,21 @@ pub(super) struct EventResponse {
     created_at: String,
     author: Author,
     push_data: Option<PushData>,
+    note: Option<Note>,
 }
 
 pub(super) fn event(item: EventResponse) -> Event {
     let number = item.target_iid.unwrap_or_default();
+    let target = match (&item.push_data, item.target_type.as_deref(), &item.note) {
+        (Some(push), _, _) if push.ref_type == "branch" && push.action != "removed" => {
+            push.reference.clone().map(EventTarget::Branch)
+        }
+        (None, Some("MergeRequest"), _) => item.target_iid.map(EventTarget::PullRequest),
+        (None, _, Some(note)) if note.noteable_type == "MergeRequest" => {
+            note.noteable_iid.map(EventTarget::PullRequest)
+        }
+        _ => None,
+    };
     let (kind, summary) = match (item.push_data, item.target_type.as_deref()) {
         (Some(push), _) => {
             let name = push.reference.unwrap_or_default();
@@ -55,6 +72,7 @@ pub(super) fn event(item: EventResponse) -> Event {
         (None, _) => (EventKind::Other, item.action_name.clone()),
     };
     Event {
+        target,
         id: item.id.to_string(),
         actor: item.author.username,
         kind,

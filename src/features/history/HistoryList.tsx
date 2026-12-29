@@ -5,30 +5,17 @@ import { Card } from "@/components/ui/atoms/card";
 import { Skeleton } from "@/components/ui/atoms/skeleton";
 import { errorMessage } from "@/shared/errors/commandError";
 import { HistoryRow } from "./HistoryRow";
-import {
-  historyLoaders,
-  type HistoryKind,
-  type HistoryTarget,
-} from "./historyService";
-
-const notes: Record<HistoryKind, string> = {
-  commits: "Latest 50 commits on the default branch",
-  branches: "All branches",
-  events: "Latest 50 events. The provider may report them with a delay",
-};
+import type { Destination, HistoryEntry } from "./historyService";
 
 interface Props {
-  kind: HistoryKind;
-  repository: HistoryTarget;
-  load?: (typeof historyLoaders)[HistoryKind];
+  queryKey: readonly string[];
+  note: string;
+  load: () => Promise<HistoryEntry[]>;
+  onSelect: (to: Destination) => void;
 }
 
-export function HistoryList({ kind, repository, load }: Props) {
-  const loader = load ?? historyLoaders[kind];
-  const query = useQuery({
-    queryKey: ["history", repository.provider, repository.id, kind],
-    queryFn: () => loader(repository),
-  });
+export function HistoryList({ queryKey, note, load, onSelect }: Props) {
+  const query = useQuery({ queryKey, queryFn: load });
 
   if (query.isPending) return <Skeleton className="h-40 w-full" />;
 
@@ -36,7 +23,7 @@ export function HistoryList({ kind, repository, load }: Props) {
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
         <span>
-          {notes[kind]}
+          {note}
           {query.dataUpdatedAt > 0 &&
             ` · ${new Date(query.dataUpdatedAt).toLocaleTimeString()}`}
         </span>
@@ -65,7 +52,7 @@ export function HistoryList({ kind, repository, load }: Props) {
         <Card className="overflow-hidden py-0">
           <ul className="divide-y">
             {query.data.map((entry) => (
-              <HistoryRow key={entry.key} entry={entry} />
+              <HistoryRow key={entry.key} entry={entry} onSelect={onSelect} />
             ))}
           </ul>
         </Card>

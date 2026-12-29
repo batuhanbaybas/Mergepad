@@ -17,7 +17,7 @@ struct DetailResponse {
 }
 
 #[derive(Deserialize)]
-struct DiffResponse {
+pub(super) struct DiffResponse {
     old_path: String,
     new_path: String,
     new_file: bool,
@@ -43,7 +43,7 @@ struct NoteResponse {
     position: Option<Position>,
 }
 
-fn file(item: DiffResponse) -> ChangedFile {
+pub(super) fn file(item: DiffResponse) -> ChangedFile {
     let count = |sign: char| item.diff.lines().filter(|l| l.starts_with(sign)).count() as u64;
     let (additions, deletions) = (count('+'), count('-'));
     let status = if item.new_file {

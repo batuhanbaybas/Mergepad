@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { changedFileSchema } from "@/shared/diff/changedFile";
 
 export const pullRequestSchema = z.object({
   number: z.number(),
@@ -16,16 +17,7 @@ export type PullRequest = z.infer<typeof pullRequestSchema>;
 export const detailSchema = z.object({
   summary: pullRequestSchema,
   description: z.string(),
-  files: z
-    .object({
-      path: z.string(),
-      previousPath: z.string().nullable(),
-      status: z.enum(["added", "removed", "renamed", "modified"]),
-      additions: z.number(),
-      deletions: z.number(),
-      patch: z.string().nullable(),
-    })
-    .array(),
+  files: changedFileSchema.array(),
   comments: z
     .object({
       author: z.string(),
@@ -38,7 +30,6 @@ export const detailSchema = z.object({
     .array(),
 });
 export type PullRequestDetail = z.infer<typeof detailSchema>;
-export type ChangedFile = PullRequestDetail["files"][number];
 export type Comment = PullRequestDetail["comments"][number];
 
 export interface RepositoryTarget {

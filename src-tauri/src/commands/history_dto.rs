@@ -1,6 +1,7 @@
 use serde::Serialize;
 
-use crate::domain::history::{Branch, Commit, Event, EventKind};
+use super::pull_request_detail::FileDto;
+use crate::domain::history::{Branch, Commit, CommitDetail, Event, EventKind, EventTarget};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -27,6 +28,23 @@ pub struct EventDto {
     kind: &'static str,
     summary: String,
     created_at: String,
+    branch: Option<String>,
+    pull_request: Option<u64>,
+}
+
+#[derive(Serialize)]
+pub struct CommitDetailDto {
+    message: String,
+    files: Vec<FileDto>,
+}
+
+impl From<CommitDetail> for CommitDetailDto {
+    fn from(value: CommitDetail) -> Self {
+        Self {
+            message: value.message,
+            files: value.files.into_iter().map(FileDto::from).collect(),
+        }
+    }
 }
 
 impl From<Commit> for CommitDto {
@@ -52,7 +70,14 @@ impl From<Branch> for BranchDto {
 
 impl From<Event> for EventDto {
     fn from(value: Event) -> Self {
+        let (branch, pull_request) = match value.target {
+            Some(EventTarget::Branch(name)) => (Some(name), None),
+            Some(EventTarget::PullRequest(number)) => (None, Some(number)),
+            None => (None, None),
+        };
         Self {
+            branch,
+            pull_request,
             id: value.id,
             actor: value.actor,
             kind: match value.kind {

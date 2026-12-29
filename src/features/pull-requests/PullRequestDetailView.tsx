@@ -1,11 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/atoms/button";
 import { Card } from "@/components/ui/atoms/card";
 import { Skeleton } from "@/components/ui/atoms/skeleton";
 import { errorMessage } from "@/shared/errors/commandError";
 import { DetailTabs } from "./DetailTabs";
-import { openExternal } from "@/infrastructure/tauri/openExternal";
 import { getPullRequest } from "./pullRequestService";
 import type { RepositoryTarget } from "./types";
 
@@ -56,17 +55,6 @@ export function PullRequestDetailView(props: Props) {
             ? `Updated ${new Date(query.dataUpdatedAt).toLocaleTimeString()}`
             : "Try again"}
         </Button>
-        {summary && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void openExternal(summary.url)}
-          >
-            <ExternalLink />
-            Open on {repository.provider === "github" ? "GitHub" : "GitLab"}
-          </Button>
-        )}
       </div>
       {query.data && <DetailTabs detail={query.data} />}
     </div>

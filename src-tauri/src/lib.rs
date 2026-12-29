@@ -18,6 +18,7 @@ pub fn run() {
             commands::pull_requests::list_pull_requests,
             commands::pull_request_detail::get_pull_request,
             commands::history::list_commits,
+            commands::history::get_commit,
             commands::history::list_branches,
             commands::history::list_events
         ])

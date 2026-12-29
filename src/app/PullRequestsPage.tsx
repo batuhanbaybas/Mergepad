@@ -5,13 +5,30 @@ import {
   RepositorySwitcher,
   useRepositorySelection,
 } from "@/features/repositories";
+import type { Destination } from "@/features/history";
 import { RepositoryTabs } from "./RepositoryTabs";
 
 export function PullRequestsPage() {
   const { selected, recent, open } = useRepositorySelection();
   const navigate = useNavigate();
   // Kept in the URL so that "back" returns to the same tab.
-  const { tab = "pulls" } = useSearch({ from: "/pull-requests" });
+  const { tab = "pulls", branch } = useSearch({ from: "/pull-requests" });
+
+  function select(to: Destination) {
+    if (to.type === "pull") {
+      void navigate({
+        to: "/pull-requests/$number",
+        params: { number: String(to.number) },
+      });
+    } else if (to.type === "commit") {
+      void navigate({ to: "/commits/$sha", params: { sha: to.sha } });
+    } else {
+      void navigate({
+        to: "/pull-requests",
+        search: { tab: "commits", branch: to.name },
+      });
+    }
+  }
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-8">
@@ -21,7 +38,10 @@ export function PullRequestsPage() {
             <RepositorySwitcher
               current={selected}
               recent={recent}
-              onOpen={open}
+              onOpen={(repository) => {
+                open(repository);
+                void navigate({ to: "/pull-requests", search: { tab } });
+              }}
             />
             <Button asChild>
               <Link to="/">
@@ -36,12 +56,14 @@ export function PullRequestsPage() {
             onTabChange={(next) =>
               void navigate({ to: "/pull-requests", search: { tab: next } })
             }
-            onOpenPullRequest={(number) =>
+            branch={branch}
+            onClearBranch={() =>
               void navigate({
-                to: "/pull-requests/$number",
-                params: { number: String(number) },
+                to: "/pull-requests",
+                search: { tab: "commits" },
               })
             }
+            onSelect={select}
           />
         </>
       ) : (

@@ -4,7 +4,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/atoms/tabs";
-import { HistoryList } from "@/features/history";
+import { HistoryTab, type Destination } from "@/features/history";
 import { PullRequestList } from "@/features/pull-requests";
 import type { Repository } from "@/features/repositories";
 
@@ -12,7 +12,9 @@ interface Props {
   repository: Repository;
   tab: RepositoryTab;
   onTabChange: (tab: RepositoryTab) => void;
-  onOpenPullRequest: (number: number) => void;
+  branch?: string;
+  onClearBranch: () => void;
+  onSelect: (to: Destination) => void;
 }
 
 export const repositoryTabs = [
@@ -24,7 +26,7 @@ export const repositoryTabs = [
 export type RepositoryTab = (typeof repositoryTabs)[number];
 
 export function RepositoryTabs(props: Props) {
-  const { repository, tab, onTabChange, onOpenPullRequest } = props;
+  const { repository, tab, onTabChange, onSelect } = props;
   const labels: Record<RepositoryTab, string> = {
     pulls: `${repository.provider === "github" ? "Pull" : "Merge"} requests`,
     commits: "Commits",
@@ -46,11 +48,20 @@ export function RepositoryTabs(props: Props) {
         ))}
       </TabsList>
       <TabsContent value="pulls">
-        <PullRequestList repository={repository} onOpen={onOpenPullRequest} />
+        <PullRequestList
+          repository={repository}
+          onOpen={(number) => onSelect({ type: "pull", number })}
+        />
       </TabsContent>
       {(["commits", "branches", "events"] as const).map((kind) => (
         <TabsContent key={kind} value={kind}>
-          <HistoryList kind={kind} repository={repository} />
+          <HistoryTab
+            kind={kind}
+            repository={repository}
+            branch={props.branch}
+            onClearBranch={props.onClearBranch}
+            onSelect={onSelect}
+          />
         </TabsContent>
       ))}
     </Tabs>

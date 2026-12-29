@@ -1,3 +1,4 @@
+import { DiffFile } from "@/shared/diff/DiffFile";
 import {
   Tabs,
   TabsContent,
@@ -5,7 +6,6 @@ import {
   TabsTrigger,
 } from "@/components/ui/atoms/tabs";
 import { CommentCard } from "./CommentCard";
-import { DiffFile } from "./DiffFile";
 import { Markdown } from "./Markdown";
 import type { PullRequestDetail } from "./types";
 

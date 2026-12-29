@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { Card } from "@/components/ui/atoms/card";
-import type { ChangedFile } from "./types";
+import type { ChangedFile } from "./changedFile";
 
 function lineClass(line: string) {
   if (line.startsWith("+")) return "bg-diff-added";
@@ -46,7 +46,7 @@ export function DiffFile({ file }: { file: ChangedFile }) {
           </pre>
         ) : (
           <p className="border-t px-3 py-2 text-xs text-muted-foreground">
-            No preview for this file. Open it on the website.
+            No preview: the file is binary or too large.
           </p>
         ))}
     </Card>
