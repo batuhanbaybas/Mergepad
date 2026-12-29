@@ -2,7 +2,7 @@
 //! Runs while the app is open; the checkpoint covers the time it was not.
 use std::time::Duration;
 
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_notification::NotificationExt;
 
 use super::auth::AuthState;
@@ -16,7 +16,8 @@ use crate::domain::pull_request::RepositoryRef;
 use crate::domain::repository::ProviderKind;
 use crate::infrastructure::{github::GitHub, gitlab::GitLab, time};
 
-const EVERY: Duration = Duration::from_secs(120);
+/// Short enough to feel current, far from the providers' hourly limits.
+const EVERY: Duration = Duration::from_secs(45);
 
 pub fn start(app: AppHandle) {
     tauri::async_runtime::spawn(async move {
@@ -62,6 +63,8 @@ pub async fn run(app: &AppHandle) -> Result<(), ProviderError> {
                 }
             })
             .await?;
+        // The screen reloads now rather than at its next poll.
+        let _ = app.emit("inbox-changed", ());
         fresh.extend(new);
     }
     announce(app, &fresh);

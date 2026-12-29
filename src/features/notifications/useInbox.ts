@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import type { Repository } from "@/features/repositories";
+import { onAppEvent } from "@/infrastructure/tauri/events";
 import { inboxService, type InboxService } from "./inboxService";
 import type { Kind } from "./types";
 
@@ -12,7 +14,16 @@ export function useInbox(service: InboxService = inboxService) {
     queryKey,
     queryFn: () => service.load(),
     refetchInterval: 15_000,
+    refetchIntervalInBackground: true,
   });
+  // The desktop process says when a check has stored something.
+  useEffect(
+    () =>
+      onAppEvent("inbox-changed", () => {
+        void client.invalidateQueries({ queryKey });
+      }),
+    [client],
+  );
   const reload = () => client.invalidateQueries({ queryKey });
 
   const watch = useMutation({

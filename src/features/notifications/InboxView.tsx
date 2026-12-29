@@ -77,7 +77,7 @@ export function InboxView({ onOpen, onSettings, service }: Props) {
       )}
       {watches.length > 0 && entries.length === 0 && (
         <Card className="items-center text-sm text-muted-foreground">
-          Nothing new. The app checks every two minutes while it is open.
+          Nothing new. The app checks about every 45 seconds while it is open.
         </Card>
       )}
       {entries.length > 0 && (
