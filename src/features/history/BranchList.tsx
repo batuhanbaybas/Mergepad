@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Card } from "@/components/ui/atoms/card";
 import { BranchRow } from "./BranchRow";
 import { HistoryList } from "./HistoryList";
+import { RestoreHint } from "./RestoreHint";
 import {
   deleteBranch,
   listBranches,
@@ -30,15 +31,7 @@ export function BranchList({ queryKey, repository, onOpen }: Props) {
     <div className="flex flex-col gap-3">
       {deleted && (
         <Card role="status" className="gap-1 px-4 py-3 text-sm">
-          <span>
-            Deleted <strong className="break-all">{deleted.name}</strong>.
-          </span>
-          <span className="text-xs text-muted-foreground">
-            To bring it back:{" "}
-            <code className="break-all select-all">
-              git push origin {deleted.sha}:refs/heads/{deleted.name}
-            </code>
-          </span>
+          <RestoreHint branch={deleted} />
         </Card>
       )}
       <HistoryList

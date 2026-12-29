@@ -24,6 +24,8 @@ interface Props {
 export interface Outcome {
   number: number;
   result: "merged" | "closed";
+  sourceBranch: string;
+  head: string;
 }
 
 const stateTones = {
@@ -81,7 +83,8 @@ export function MergeBox(props: Props) {
     );
     const result = action === "close" ? "closed" : "merged";
     setAction(null);
-    props.onEnded?.({ number: summary.number, result });
+    const { number, sourceBranch } = summary;
+    props.onEnded?.({ number, result, sourceBranch, head: head ?? "" });
     await client.invalidateQueries({ queryKey: ["pullRequests", provider, id] });
   }
 

@@ -45,6 +45,9 @@ const pullRequestsRoute = createRoute({
     /** What just happened to pull request `number`. */
     done?: "merged" | "closed";
     number?: number;
+    /** Its branch and the revision it ended at. */
+    source?: string;
+    head?: string;
   } => ({
     tab: sectionIds.find((tab) => tab === search.tab),
     branch: typeof search.branch === "string" ? search.branch : undefined,
@@ -53,6 +56,8 @@ const pullRequestsRoute = createRoute({
         ? search.done
         : undefined,
     number: typeof search.number === "number" ? search.number : undefined,
+    source: typeof search.source === "string" ? search.source : undefined,
+    head: typeof search.head === "string" ? search.head : undefined,
   }),
 });
 

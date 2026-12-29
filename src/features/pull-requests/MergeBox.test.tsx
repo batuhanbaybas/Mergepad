@@ -73,7 +73,12 @@ describe("MergeBox", () => {
     fireEvent.click(button("Close"));
     fireEvent.click(button("Confirm close"));
     await vi.waitFor(() =>
-      expect(onEnded).toHaveBeenCalledWith({ number: 3, result: "closed" }),
+      expect(onEnded).toHaveBeenCalledWith({
+        number: 3,
+        result: "closed",
+        sourceBranch: "fix",
+        head: "h",
+      }),
     );
   });
 

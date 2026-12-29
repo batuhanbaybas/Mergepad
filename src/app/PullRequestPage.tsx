@@ -22,11 +22,11 @@ export function PullRequestPage() {
         <PullRequestDetailView
           repository={selected}
           number={number}
-          onEnded={({ number, result }) =>
+          onEnded={({ number, result, sourceBranch, head }) =>
             // Replaced, so "back" does not return to the finished one.
             void navigate({
               to: "/pull-requests",
-              search: { done: result, number },
+              search: { done: result, number, source: sourceBranch, head },
               replace: true,
             })
           }

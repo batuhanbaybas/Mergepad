@@ -2,7 +2,11 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui/atoms/button";
 import { Card } from "@/components/ui/atoms/card";
-import { HistoryTab, type Destination } from "@/features/history";
+import {
+  HistoryTab,
+  MergedBranch,
+  type Destination,
+} from "@/features/history";
 import { PullRequestList } from "@/features/pull-requests";
 import { useRepositorySelection } from "@/features/repositories";
 import { sectionTitle } from "./sections";
@@ -12,7 +16,7 @@ export function PullRequestsPage() {
   const navigate = useNavigate();
   // Kept in the URL so that "back" returns to the same section.
   const search = useSearch({ from: "/pull-requests" });
-  const { tab = "pulls", branch, done, number } = search;
+  const { tab = "pulls", branch, done, number, source, head } = search;
 
   function select(to: Destination) {
     if (to.type === "pull") {
@@ -46,13 +50,23 @@ export function PullRequestsPage() {
         {sectionTitle(tab, selected.provider)}
       </h1>
       {done && number !== undefined && (
-        <Card
-          role="status"
-          className="flex-row items-center gap-2 px-3 py-2 text-sm"
-        >
-          <CircleCheck className="size-4 text-green-600 dark:text-green-400" />
-          {selected.provider === "github" ? "Pull request #" : "Merge request !"}
-          {number} was {done === "merged" ? "merged" : "closed without merging"}.
+        <Card role="status" className="gap-2 px-3 py-2 text-sm">
+          <p className="flex items-center gap-2">
+            <CircleCheck className="size-4 text-green-600 dark:text-green-400" />
+            {selected.provider === "github"
+              ? "Pull request #"
+              : "Merge request !"}
+            {number} was{" "}
+            {done === "merged" ? "merged" : "closed without merging"}.
+          </p>
+          {done === "merged" && source && head && (
+            <MergedBranch
+              key={number}
+              repository={selected}
+              name={source}
+              head={head}
+            />
+          )}
         </Card>
       )}
       {tab === "pulls" ? (
