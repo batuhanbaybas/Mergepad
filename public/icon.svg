@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- The margin around the 824px tile follows the macOS icon grid. -->
+  <g transform="translate(100 100) scale(8.24)">
+    <rect x="0.5" y="0.5" width="99" height="99" rx="22" fill="#0a0a0a" stroke="#2e2e2e"/>
+    <g fill="none" stroke="#fafafa" stroke-width="6" stroke-linecap="round">
+      <circle cx="35" cy="32" r="8"/>
+      <path d="M35 40V74M35 42C35 57 46 66 58 66"/>
+    </g>
+    <circle cx="67" cy="66" r="11" fill="#3b82f6"/>
+  </g>
+</svg>
