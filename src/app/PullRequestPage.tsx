@@ -10,7 +10,7 @@ export function PullRequestPage() {
   const number = Number(params.number);
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-8">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6">
       <Button asChild variant="ghost" size="sm" className="self-start">
         <Link to="/pull-requests">
           <ArrowLeft />
@@ -22,6 +22,6 @@ export function PullRequestPage() {
       ) : (
         <p className="text-muted-foreground">Pull request not found.</p>
       )}
-    </main>
+    </div>
   );
 }

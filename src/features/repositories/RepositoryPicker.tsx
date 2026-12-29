@@ -1,6 +1,4 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/atoms/button";
 import { Skeleton } from "@/components/ui/atoms/skeleton";
 import {
   Tabs,
@@ -41,19 +39,7 @@ export function RepositoryPicker({ onContinue }: { onContinue: () => void }) {
   if (!github.data && !gitlab.data) return <ConnectScreen />;
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-6 px-4 py-8">
-      {selected && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="self-start"
-          onClick={onContinue}
-        >
-          <ArrowLeft />
-          Back to {selected.fullName}
-        </Button>
-      )}
+    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-6 px-4 py-8">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">
           Choose a repository
@@ -97,6 +83,6 @@ export function RepositoryPicker({ onContinue }: { onContinue: () => void }) {
           </TabsContent>
         ))}
       </Tabs>
-    </main>
+    </div>
   );
 }

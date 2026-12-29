@@ -10,7 +10,7 @@ export function CommitPage() {
   const router = useRouter();
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-8">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6">
       <Button
         type="button"
         variant="ghost"
@@ -26,6 +26,6 @@ export function CommitPage() {
       ) : (
         <p className="text-muted-foreground">Commit not found.</p>
       )}
-    </main>
+    </div>
   );
 }

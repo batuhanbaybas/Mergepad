@@ -1,17 +1,14 @@
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/atoms/button";
-import {
-  RepositorySwitcher,
-  useRepositorySelection,
-} from "@/features/repositories";
-import type { Destination } from "@/features/history";
-import { RepositoryTabs } from "./RepositoryTabs";
+import { HistoryTab, type Destination } from "@/features/history";
+import { PullRequestList } from "@/features/pull-requests";
+import { useRepositorySelection } from "@/features/repositories";
+import { sectionTitle } from "./sections";
 
 export function PullRequestsPage() {
-  const { selected, recent, open } = useRepositorySelection();
+  const { selected } = useRepositorySelection();
   const navigate = useNavigate();
-  // Kept in the URL so that "back" returns to the same tab.
+  // Kept in the URL so that "back" returns to the same section.
   const { tab = "pulls", branch } = useSearch({ from: "/pull-requests" });
 
   function select(to: Destination) {
@@ -30,47 +27,37 @@ export function PullRequestsPage() {
     }
   }
 
-  return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-8">
-      {selected ? (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <RepositorySwitcher
-              current={selected}
-              recent={recent}
-              onOpen={(repository) => {
-                open(repository);
-                void navigate({ to: "/pull-requests", search: { tab } });
-              }}
-            />
-            <Button asChild>
-              <Link to="/">
-                <Plus />
-                Open repository
-              </Link>
-            </Button>
-          </div>
-          <RepositoryTabs
-            repository={selected}
-            tab={tab}
-            onTabChange={(next) =>
-              void navigate({ to: "/pull-requests", search: { tab: next } })
-            }
-            branch={branch}
-            onClearBranch={() =>
-              void navigate({
-                to: "/pull-requests",
-                search: { tab: "commits" },
-              })
-            }
-            onSelect={select}
-          />
-        </>
-      ) : (
-        <Button asChild className="self-start">
+  if (!selected) {
+    return (
+      <div className="p-4">
+        <Button asChild>
           <Link to="/">Choose a repository</Link>
         </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6">
+      <h1 className="text-2xl font-semibold tracking-tight">
+        {sectionTitle(tab, selected.provider)}
+      </h1>
+      {tab === "pulls" ? (
+        <PullRequestList
+          repository={selected}
+          onOpen={(number) => select({ type: "pull", number })}
+        />
+      ) : (
+        <HistoryTab
+          kind={tab}
+          repository={selected}
+          branch={branch}
+          onClearBranch={() =>
+            void navigate({ to: "/pull-requests", search: { tab: "commits" } })
+          }
+          onSelect={select}
+        />
       )}
-    </main>
+    </div>
   );
 }

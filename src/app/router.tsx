@@ -2,20 +2,20 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
-  Outlet,
   useNavigate,
 } from "@tanstack/react-router";
 import {
   RepositoryPicker,
   restoreLastRepository,
 } from "@/features/repositories";
+import { AppShell } from "./AppShell";
 import { CommitPage } from "./CommitPage";
 import { PullRequestPage } from "./PullRequestPage";
 import { PullRequestsPage } from "./PullRequestsPage";
-import { repositoryTabs, type RepositoryTab } from "./RepositoryTabs";
+import { sectionIds, type SectionId } from "./sections";
 
 const rootRoute = createRootRoute({
-  component: () => <Outlet />,
+  component: AppShell,
 });
 
 function RepositoriesPage() {
@@ -37,8 +37,8 @@ const pullRequestsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/pull-requests",
   component: PullRequestsPage,
-  validateSearch: (search): { tab?: RepositoryTab; branch?: string } => ({
-    tab: repositoryTabs.find((tab) => tab === search.tab),
+  validateSearch: (search): { tab?: SectionId; branch?: string } => ({
+    tab: sectionIds.find((tab) => tab === search.tab),
     branch: typeof search.branch === "string" ? search.branch : undefined,
   }),
 });

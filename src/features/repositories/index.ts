@@ -1,4 +1,4 @@
-export { RepositorySwitcher } from "./RepositorySwitcher";
+export { SidebarRepositories } from "./SidebarRepositories";
 export { RepositoryPicker } from "./RepositoryPicker";
 export type { Repository } from "./types";
 export {
