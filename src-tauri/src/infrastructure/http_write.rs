@@ -21,9 +21,11 @@ async fn send(
     let response = request.send().await.map_err(|_| ProviderError::Network)?;
     match response.status() {
         status if status.is_success() => Ok(response),
-        StatusCode::BAD_REQUEST | StatusCode::CONFLICT | StatusCode::UNPROCESSABLE_ENTITY => {
-            Err(ProviderError::Rejected)
-        }
+        StatusCode::BAD_REQUEST
+        | StatusCode::METHOD_NOT_ALLOWED
+        | StatusCode::NOT_ACCEPTABLE
+        | StatusCode::CONFLICT
+        | StatusCode::UNPROCESSABLE_ENTITY => Err(ProviderError::Rejected),
         // Hidden or missing write access is reported as "not found".
         StatusCode::NOT_FOUND => Err(ProviderError::Forbidden),
         status => Err(classify(status, response.headers())),
@@ -47,6 +49,16 @@ pub async fn put(
     body: &Value,
 ) -> Result<(), ProviderError> {
     send(client, Method::PUT, url, headers, Some(body)).await?;
+    Ok(())
+}
+
+pub async fn patch(
+    client: &Client,
+    url: Url,
+    headers: &HeaderMap,
+    body: &Value,
+) -> Result<(), ProviderError> {
+    send(client, Method::PATCH, url, headers, Some(body)).await?;
     Ok(())
 }
 

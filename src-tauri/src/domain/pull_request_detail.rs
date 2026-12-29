@@ -41,9 +41,17 @@ pub struct Comment {
     pub verdict: Option<Verdict>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PullState {
+    Open,
+    Merged,
+    Closed,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PullRequestDetail {
     pub summary: PullRequest,
+    pub state: PullState,
     pub description: String,
     pub files: Vec<ChangedFile>,
     pub comments: Vec<Comment>,

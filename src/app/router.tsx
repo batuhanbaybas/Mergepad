@@ -37,9 +37,22 @@ const pullRequestsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/pull-requests",
   component: PullRequestsPage,
-  validateSearch: (search): { tab?: SectionId; branch?: string } => ({
+  validateSearch: (
+    search,
+  ): {
+    tab?: SectionId;
+    branch?: string;
+    /** What just happened to pull request `number`. */
+    done?: "merged" | "closed";
+    number?: number;
+  } => ({
     tab: sectionIds.find((tab) => tab === search.tab),
     branch: typeof search.branch === "string" ? search.branch : undefined,
+    done:
+      search.done === "merged" || search.done === "closed"
+        ? search.done
+        : undefined,
+    number: typeof search.number === "number" ? search.number : undefined,
   }),
 });
 

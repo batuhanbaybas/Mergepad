@@ -7,7 +7,7 @@ use crate::domain::error::ProviderError;
 use crate::domain::line_comment::DiffRefs;
 use crate::domain::pull_request::RepositoryRef;
 use crate::domain::pull_request_detail::{
-    ChangedFile, Comment, FileStatus, PullRequestDetail, PullRequestDetailProvider,
+    ChangedFile, Comment, FileStatus, PullRequestDetail, PullRequestDetailProvider, PullState,
 };
 
 #[derive(Deserialize)]
@@ -16,6 +16,7 @@ struct DetailResponse {
     summary: MergeRequestResponse,
     description: Option<String>,
     diff_refs: Option<RefsResponse>,
+    state: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -114,7 +115,13 @@ impl PullRequestDetailProvider for GitLab {
             &headers,
         )
         .await?;
+        let state = match found.state.as_deref() {
+            Some("merged") => PullState::Merged,
+            Some("closed") => PullState::Closed,
+            _ => PullState::Open,
+        };
         Ok(PullRequestDetail {
+            state,
             diff_refs: found.diff_refs.map(|r| DiffRefs {
                 base: r.base_sha,
                 start: r.start_sha,

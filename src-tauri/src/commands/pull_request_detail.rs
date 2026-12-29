@@ -10,7 +10,7 @@ use super::pull_requests::PullRequestDto;
 use super::session::provider_config;
 use crate::domain::pull_request::RepositoryRef;
 use crate::domain::pull_request_detail::{
-    ChangedFile, Comment, FileStatus, PullRequestDetailProvider, Verdict,
+    ChangedFile, Comment, FileStatus, PullRequestDetailProvider, PullState, Verdict,
 };
 use crate::domain::repository::ProviderKind;
 use crate::infrastructure::{github::GitHub, gitlab::GitLab};
@@ -41,6 +41,7 @@ pub struct CommentDto {
 #[derive(Serialize)]
 pub struct DetailDto {
     summary: PullRequestDto,
+    state: &'static str,
     description: String,
     files: Vec<FileDto>,
     comments: Vec<CommentDto>,
@@ -100,6 +101,11 @@ pub async fn get_pull_request(
     };
     Ok(DetailDto {
         summary: found.summary.into(),
+        state: match found.state {
+            PullState::Open => "open",
+            PullState::Merged => "merged",
+            PullState::Closed => "closed",
+        },
         diff_refs: found.diff_refs.map(RefsDto::from),
         description: found.description,
         files: found.files.into_iter().map(FileDto::from).collect(),

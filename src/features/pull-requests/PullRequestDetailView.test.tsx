@@ -30,6 +30,7 @@ const detail: PullRequestDetail = {
     },
   ],
   comments: [],
+  state: "open" as const,
   diffRefs: null,
 };
 

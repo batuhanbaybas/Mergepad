@@ -16,6 +16,7 @@ export type PullRequest = z.infer<typeof pullRequestSchema>;
 
 export const detailSchema = z.object({
   summary: pullRequestSchema,
+  state: z.enum(["open", "merged", "closed"]).default("open"),
   description: z.string(),
   files: changedFileSchema.array(),
   diffRefs: z

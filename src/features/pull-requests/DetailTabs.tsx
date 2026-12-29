@@ -12,6 +12,7 @@ import {
   TabsTrigger,
 } from "@/components/ui/atoms/tabs";
 import { Conversation } from "./Conversation";
+import { MergeBox, type Outcome } from "./MergeBox";
 import { ReviewPanel } from "./ReviewPanel";
 import { reviewService, type Verdict } from "./reviewService";
 import { Markdown } from "@/shared/markdown/Markdown";
@@ -20,9 +21,10 @@ import type { PullRequestDetail } from "./types";
 interface Props {
   repository: ReviewRepository;
   detail: PullRequestDetail;
+  onEnded?: (outcome: Outcome) => void;
 }
 
-export function DetailTabs({ repository, detail }: Props) {
+export function DetailTabs({ repository, detail, onEnded }: Props) {
   const { description, files, comments, summary, diffRefs } = detail;
   const review = useLineReview(repository, {
     type: "pullRequest",
@@ -91,6 +93,11 @@ export function DetailTabs({ repository, detail }: Props) {
           onClose={() => setReviewing(false)}
         />
       )}
+      <MergeBox
+        repository={repository}
+        detail={detail}
+        onEnded={onEnded}
+      />
       <TabsList className="w-full">
         <TabsTrigger value="description">Description</TabsTrigger>
         <TabsTrigger value="files">Files ({files.length})</TabsTrigger>

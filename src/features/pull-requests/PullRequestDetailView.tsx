@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/atoms/card";
 import { Skeleton } from "@/components/ui/atoms/skeleton";
 import { errorMessage } from "@/shared/errors/commandError";
 import { DetailTabs } from "./DetailTabs";
+import type { Outcome } from "./MergeBox";
 import { getPullRequest } from "./pullRequestService";
 import type { RepositoryTarget } from "./types";
 
@@ -12,6 +13,7 @@ interface Props {
   repository: RepositoryTarget;
   number: number;
   load?: typeof getPullRequest;
+  onEnded?: (outcome: Outcome) => void;
 }
 
 export function PullRequestDetailView(props: Props) {
@@ -61,7 +63,11 @@ export function PullRequestDetailView(props: Props) {
             : "Try again"}
         </Button>
       </header>
-      {query.data && <DetailTabs repository={repository} detail={query.data} />}
+      {query.data && <DetailTabs
+          repository={repository}
+          detail={query.data}
+          onEnded={props.onEnded}
+        />}
     </div>
   );
 }
