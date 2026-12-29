@@ -25,28 +25,33 @@ export function PullRequestDetailView(props: Props) {
   const summary = query.data?.summary;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       {query.error && (
         <Card role="alert" className="items-center px-6 text-sm text-destructive">
           {errorMessage(query.error)}
         </Card>
       )}
-      {summary && (
-        <header className="flex flex-col gap-2">
-          <h1 className="text-xl font-semibold break-words">{summary.title}</h1>
-          <p className="text-sm text-muted-foreground">
-            {repository.provider === "github" ? "#" : "!"}
-            {summary.number} by {summary.author}
-            {summary.isDraft && " · Draft"} · {summary.sourceBranch} →{" "}
-            {summary.targetBranch}
-          </p>
-        </header>
-      )}
-      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+      <header className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          {summary && (
+            <>
+              <h1 className="text-lg font-semibold break-words">
+                {summary.title}
+              </h1>
+              <p className="text-xs text-muted-foreground">
+                {repository.provider === "github" ? "#" : "!"}
+                {summary.number} by {summary.author}
+                {summary.isDraft && " · Draft"} · {summary.sourceBranch} →{" "}
+                {summary.targetBranch}
+              </p>
+            </>
+          )}
+        </div>
         <Button
           type="button"
           variant="ghost"
           size="sm"
+          className="shrink-0 text-xs text-muted-foreground"
           disabled={query.isFetching}
           onClick={() => void query.refetch()}
         >
@@ -55,8 +60,8 @@ export function PullRequestDetailView(props: Props) {
             ? `Updated ${new Date(query.dataUpdatedAt).toLocaleTimeString()}`
             : "Try again"}
         </Button>
-      </div>
-      {query.data && <DetailTabs detail={query.data} />}
+      </header>
+      {query.data && <DetailTabs repository={repository} detail={query.data} />}
     </div>
   );
 }

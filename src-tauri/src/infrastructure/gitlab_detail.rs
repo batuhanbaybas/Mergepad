@@ -4,6 +4,7 @@ use super::gitlab::GitLab;
 use super::gitlab_pulls::{MergeRequestResponse, User};
 use super::http;
 use crate::domain::error::ProviderError;
+use crate::domain::line_comment::DiffRefs;
 use crate::domain::pull_request::RepositoryRef;
 use crate::domain::pull_request_detail::{
     ChangedFile, Comment, FileStatus, PullRequestDetail, PullRequestDetailProvider,
@@ -14,6 +15,14 @@ struct DetailResponse {
     #[serde(flatten)]
     summary: MergeRequestResponse,
     description: Option<String>,
+    diff_refs: Option<RefsResponse>,
+}
+
+#[derive(Deserialize)]
+struct RefsResponse {
+    base_sha: String,
+    start_sha: String,
+    head_sha: String,
 }
 
 #[derive(Deserialize)]
@@ -105,6 +114,11 @@ impl PullRequestDetailProvider for GitLab {
         )
         .await?;
         Ok(PullRequestDetail {
+            diff_refs: found.diff_refs.map(|r| DiffRefs {
+                base: r.base_sha,
+                start: r.start_sha,
+                head: r.head_sha,
+            }),
             summary: found.summary.into(),
             description: found.description.unwrap_or_default(),
             files: diffs.into_iter().map(file).collect(),

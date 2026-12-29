@@ -1,4 +1,6 @@
 pub mod auth;
+pub mod comments;
+mod comments_dto;
 pub mod error;
 pub mod history;
 mod history_dto;

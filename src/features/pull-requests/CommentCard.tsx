@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/atoms/badge";
 import { Card } from "@/components/ui/atoms/card";
-import { Markdown } from "./Markdown";
+import { Markdown } from "@/shared/markdown/Markdown";
 import type { Comment } from "./types";
 
 const verdicts = {

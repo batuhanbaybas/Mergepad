@@ -31,6 +31,7 @@ export function RepositoryPicker({ onContinue }: { onContinue: () => void }) {
     client.removeQueries({ queryKey: ["repositories", provider] });
     client.removeQueries({ queryKey: ["pullRequests", provider] });
     client.removeQueries({ queryKey: ["history", provider] });
+    client.removeQueries({ queryKey: ["comments", provider] });
   }
 
   if (github.isPending || gitlab.isPending) {
@@ -39,9 +40,9 @@ export function RepositoryPicker({ onContinue }: { onContinue: () => void }) {
   if (!github.data && !gitlab.data) return <ConnectScreen />;
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-6 px-4 py-8">
+    <div className="flex min-h-full w-full flex-col gap-4 p-3">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="text-lg font-semibold">
           Choose a repository
         </h1>
         <p className="text-sm text-muted-foreground">

@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import type { Token } from "./highlight";
 import { markRange } from "./markRange";
 import type { DiffLine } from "./parsePatch";
@@ -30,19 +31,32 @@ interface CodeProps {
   tokens?: Token[];
   wrap?: boolean;
   changed?: Range;
+  /** Offers commenting on this line. */
+  onComment?: () => void;
 }
 
-export function CodeCell({ line, tokens, wrap, changed }: CodeProps) {
+export function CodeCell({ line, tokens, wrap, changed, onComment }: CodeProps) {
   const sign = { added: "+", removed: "-", context: " " };
   return (
     <td
-      className={`pr-3 align-top ${wrap ? "whitespace-pre-wrap [overflow-wrap:anywhere]" : "whitespace-pre"} ${background(line)}`}
+      className={`group/code relative pr-3 align-top ${wrap ? "whitespace-pre-wrap [overflow-wrap:anywhere]" : "whitespace-pre"} ${background(line)}`}
     >
       {line && (
         <>
           <span className="inline-block w-5 text-center text-muted-foreground select-none">
             {sign[line.kind]}
           </span>
+          {onComment && (
+            <button
+              type="button"
+              aria-label={`Comment on line ${line.newNumber ?? line.oldNumber}`}
+              title="Comment on this line"
+              className="absolute top-0 left-0 flex size-5 cursor-pointer items-center justify-center rounded bg-primary text-primary-foreground opacity-0 group-hover/code:opacity-100 focus-visible:opacity-100"
+              onClick={onComment}
+            >
+              <Plus className="size-3.5" />
+            </button>
+          )}
           {markRange(tokens ?? [], changed).map((token, index) => (
             <span
               key={index}

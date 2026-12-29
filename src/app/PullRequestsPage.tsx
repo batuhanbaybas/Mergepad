@@ -38,8 +38,8 @@ export function PullRequestsPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6">
-      <h1 className="text-2xl font-semibold tracking-tight">
+    <div className="flex w-full flex-col gap-3 p-3">
+      <h1 className="text-lg font-semibold">
         {sectionTitle(tab, selected.provider)}
       </h1>
       {tab === "pulls" ? (

@@ -30,6 +30,7 @@ const detail: PullRequestDetail = {
     },
   ],
   comments: [],
+  diffRefs: null,
 };
 
 async function show() {

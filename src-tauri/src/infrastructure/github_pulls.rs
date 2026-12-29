@@ -3,6 +3,7 @@ use serde::Deserialize;
 use super::github::GitHub;
 use super::http;
 use crate::domain::error::ProviderError;
+use crate::domain::line_comment::DiffRefs;
 use crate::domain::pull_request::{PullRequest, PullRequestProvider, RepositoryRef};
 
 #[derive(Deserialize)]
@@ -14,6 +15,8 @@ pub(super) struct User {
 struct Branch {
     #[serde(rename = "ref")]
     name: String,
+    #[serde(default)]
+    sha: String,
 }
 
 #[derive(Deserialize)]
@@ -34,6 +37,16 @@ pub(super) struct PullResponse {
 
 pub(super) fn login(user: Option<User>) -> String {
     user.map_or_else(|| "ghost".to_owned(), |user| user.login)
+}
+
+impl PullResponse {
+    pub(super) fn diff_refs(&self) -> Option<DiffRefs> {
+        (!self.head.sha.is_empty()).then(|| DiffRefs {
+            base: self.base.sha.clone(),
+            start: self.base.sha.clone(),
+            head: self.head.sha.clone(),
+        })
+    }
 }
 
 impl From<PullResponse> for PullRequest {

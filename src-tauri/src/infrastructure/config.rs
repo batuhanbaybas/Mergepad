@@ -65,7 +65,7 @@ pub fn oauth(provider: ProviderKind) -> Result<OAuthConfig, ProviderError> {
             option_env!("GITLAB_CLIENT_ID"),
             "oauth/authorize_device",
             "oauth/token",
-            "read_api",
+            "api",
         ),
     };
     let client_id = read(variable)

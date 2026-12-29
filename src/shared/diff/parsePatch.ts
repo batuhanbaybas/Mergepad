@@ -3,6 +3,8 @@ export interface DiffLine {
   text: string;
   oldNumber?: number;
   newNumber?: number;
+  /** Lines below the first hunk header, later headers included. */
+  position: number;
 }
 
 export interface Hunk {
@@ -15,8 +17,10 @@ export function parsePatch(patch: string): Hunk[] {
   const hunks: Hunk[] = [];
   let oldNumber = 0;
   let newNumber = 0;
+  let position = -1;
 
   for (const raw of patch.replace(/\n$/, "").split("\n")) {
+    if (position >= 0 || raw.startsWith("@@")) position++;
     const header = /^@@ -(\d+)(?:,\d+)? \+(\d+)/.exec(raw);
     if (header) {
       oldNumber = Number(header[1]);
@@ -30,13 +34,14 @@ export function parsePatch(patch: string): Hunk[] {
     const { lines } = hunks[hunks.length - 1];
     const text = raw.slice(1);
     if (raw.startsWith("+")) {
-      lines.push({ kind: "added", text, newNumber: newNumber++ });
+      lines.push({ kind: "added", text, position, newNumber: newNumber++ });
     } else if (raw.startsWith("-")) {
-      lines.push({ kind: "removed", text, oldNumber: oldNumber++ });
+      lines.push({ kind: "removed", text, position, oldNumber: oldNumber++ });
     } else {
       lines.push({
         kind: "context",
         text,
+        position,
         oldNumber: oldNumber++,
         newNumber: newNumber++,
       });

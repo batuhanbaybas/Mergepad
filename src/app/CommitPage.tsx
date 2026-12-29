@@ -10,7 +10,7 @@ export function CommitPage() {
   const router = useRouter();
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6">
+    <div className="flex h-full flex-col gap-2 p-3">
       <Button
         type="button"
         variant="ghost"

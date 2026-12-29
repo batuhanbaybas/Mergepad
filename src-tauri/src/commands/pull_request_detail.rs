@@ -3,6 +3,7 @@ use serde::Serialize;
 use tauri::State;
 
 use super::auth::AuthState;
+use super::comments_dto::RefsDto;
 use super::error::CommandError;
 use super::provider::ProviderDto;
 use super::pull_requests::PullRequestDto;
@@ -42,6 +43,8 @@ pub struct DetailDto {
     description: String,
     files: Vec<FileDto>,
     comments: Vec<CommentDto>,
+    #[serde(rename = "diffRefs")]
+    diff_refs: Option<RefsDto>,
 }
 
 impl From<ChangedFile> for FileDto {
@@ -95,6 +98,7 @@ pub async fn get_pull_request(
     };
     Ok(DetailDto {
         summary: found.summary.into(),
+        diff_refs: found.diff_refs.map(RefsDto::from),
         description: found.description,
         files: found.files.into_iter().map(FileDto::from).collect(),
         comments: found.comments.into_iter().map(CommentDto::from).collect(),

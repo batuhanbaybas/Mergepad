@@ -18,7 +18,7 @@ export function FilePanel({ filter, onFilter, className, ...tree }: Props) {
     tree.files.reduce((sum, file) => sum + file[key], 0);
 
   return (
-    <div className={`flex max-h-56 min-h-0 flex-col border-b ${className}`}>
+    <div className={`flex max-h-40 min-h-0 flex-col border-b ${className}`}>
       <div className="flex flex-col gap-1.5 border-b p-2">
         <Input
           type="search"

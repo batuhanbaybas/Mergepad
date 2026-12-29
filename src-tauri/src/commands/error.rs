@@ -21,6 +21,7 @@ pub enum CommandError {
     Network,
     Unavailable,
     InvalidResponse,
+    Rejected,
 }
 
 impl From<ProviderError> for CommandError {
@@ -40,6 +41,7 @@ impl From<ProviderError> for CommandError {
             ProviderError::Network => Self::Network,
             ProviderError::Unavailable => Self::Unavailable,
             ProviderError::InvalidResponse => Self::InvalidResponse,
+            ProviderError::Rejected => Self::Rejected,
         }
     }
 }

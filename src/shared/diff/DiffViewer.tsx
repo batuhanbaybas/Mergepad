@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { Card } from "@/components/ui/atoms/card";
+import { errorMessage } from "@/shared/errors/commandError";
 import type { ChangedFile } from "./changedFile";
+import type { LineReview } from "./comments/types";
 import { DiffTable } from "./DiffTable";
 import { DiffToolbar } from "./DiffToolbar";
 import { FilePanel } from "./FilePanel";
@@ -9,7 +11,11 @@ import { useFileKeys } from "./useFileKeys";
 import { useViewSettings } from "./useViewSettings";
 
 /** A read-only, editor-like view of changed files. */
-export function DiffViewer({ files }: { files: ChangedFile[] }) {
+export function DiffViewer(props: {
+  files: ChangedFile[];
+  review?: LineReview;
+}) {
+  const { files, review } = props;
   const settings = useViewSettings();
   const [filter, setFilter] = useState("");
   const order = useMemo(() => treeOrder(buildTree(files)), [files]);
@@ -37,7 +43,7 @@ export function DiffViewer({ files }: { files: ChangedFile[] }) {
 
   return (
     <Card
-      className={`grid h-[calc(100vh-7rem)] min-h-96 gap-0 overflow-hidden py-0 ${layout}`}
+      className={`grid min-h-64 flex-1 gap-0 overflow-hidden py-0 ${layout}`}
     >
       {settings.showFiles && (
         <FilePanel
@@ -62,11 +68,17 @@ export function DiffViewer({ files }: { files: ChangedFile[] }) {
           onStep={step}
           settings={settings}
         />
+        {review?.loadError != null && (
+          <p role="alert" className="border-b px-3 py-1.5 text-xs text-destructive">
+            Comments could not be loaded. {errorMessage(review.loadError)}
+          </p>
+        )}
         {/* Keyed so that every file opens scrolled to its top. */}
         <div key={file.path} className="min-h-0 flex-1 overflow-auto">
           {file.patch ? (
             <DiffTable
-              path={file.path}
+              file={file}
+              review={review}
               patch={file.patch}
               mode={settings.mode}
               wrap={settings.wrap}

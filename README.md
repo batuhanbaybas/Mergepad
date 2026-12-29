@@ -4,8 +4,8 @@ A desktop app for following GitHub pull requests and GitLab merge requests, so
 that review requests do not get missed. Built with Tauri 2, Rust, React and
 TypeScript.
 
-> Early development. Mergepad is currently read-only: it never posts comments,
-> approves or merges anything.
+> Early development. The only thing Mergepad writes is a line comment, and only
+> when you press the post button. It never approves or merges anything.
 
 ## Features
 
@@ -16,10 +16,12 @@ TypeScript.
 - Read the description, changed files with diffs, and comments
 - Browse diffs in a read-only editor view: folder tree, file filter, unified or
   side by side, changed words highlighted, `J`/`K` to move between files
+- Comment on lines of a pull request or commit diff; comments appear on
+  GitHub or GitLab
 - See recent commits with their diffs, branches and repository activity, all
   inside the app
 
-Not there yet: notifications, background sync, writing reviews.
+Not there yet: notifications, background sync, review verdicts (approve, request changes).
 
 ## Requirements
 
@@ -40,7 +42,7 @@ Then set the OAuth client IDs in `.env`. You only need the provider you use.
 | Variable           | Where to get it                                                                                                                |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
 | `GITHUB_CLIENT_ID` | [New OAuth App](https://github.com/settings/applications/new): check **Enable Device Flow**, callback URL `http://localhost`   |
-| `GITLAB_CLIENT_ID` | [Applications](https://gitlab.com/-/user_settings/applications): **Confidential** off, scope `read_api`, redirect `http://localhost` |
+| `GITLAB_CLIENT_ID` | [Applications](https://gitlab.com/-/user_settings/applications): **Confidential** off, scope `api`, redirect `http://localhost` |
 | `GITLAB_BASE_URL`  | Only for self-hosted GitLab; defaults to `https://gitlab.com`                                                                  |
 
 No client secret is needed. `.env` is git-ignored; client IDs are public and are
@@ -68,8 +70,8 @@ app.
 
 - Tokens are stored in the OS credential store (Keychain on macOS) and are only
   handled by the Rust side.
-- GitHub requires the `repo` scope to list private repositories. That scope also
-  allows writing, although Mergepad only reads.
+- GitHub requires the `repo` scope to list private repositories. Mergepad writes only the line
+  comments you post. GitLab needs the `api` scope for the same reason.
 - Pull request content is treated as untrusted: raw HTML is not rendered and
   remote images are not loaded automatically.
 

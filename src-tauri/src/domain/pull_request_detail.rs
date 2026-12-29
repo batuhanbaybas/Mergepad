@@ -1,6 +1,7 @@
 use std::future::Future;
 
 use super::error::ProviderError;
+use super::line_comment::DiffRefs;
 use super::pull_request::{PullRequest, RepositoryRef};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -45,6 +46,8 @@ pub struct PullRequestDetail {
     pub description: String,
     pub files: Vec<ChangedFile>,
     pub comments: Vec<Comment>,
+    /// Absent while the provider is still preparing the diff.
+    pub diff_refs: Option<DiffRefs>,
 }
 
 pub trait PullRequestDetailProvider {

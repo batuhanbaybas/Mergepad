@@ -106,6 +106,7 @@ impl PullRequestDetailProvider for GitHub {
         }
         comments.sort_by(|a, b| a.created_at.cmp(&b.created_at));
         Ok(PullRequestDetail {
+            diff_refs: found.summary.diff_refs(),
             summary: found.summary.into(),
             description: found.body.unwrap_or_default(),
             files: files.into_iter().map(file).collect(),

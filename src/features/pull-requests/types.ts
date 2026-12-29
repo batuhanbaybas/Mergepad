@@ -18,6 +18,9 @@ export const detailSchema = z.object({
   summary: pullRequestSchema,
   description: z.string(),
   files: changedFileSchema.array(),
+  diffRefs: z
+    .object({ base: z.string(), start: z.string(), head: z.string() })
+    .nullable(),
   comments: z
     .object({
       author: z.string(),

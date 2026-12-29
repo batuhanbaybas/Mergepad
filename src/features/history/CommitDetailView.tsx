@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/atoms/card";
 import { Skeleton } from "@/components/ui/atoms/skeleton";
+import { useLineReview } from "@/shared/diff/comments/useLineReview";
 import { DiffViewer } from "@/shared/diff/DiffViewer";
 import { errorMessage } from "@/shared/errors/commandError";
 import { getCommit, type HistoryTarget } from "./historyService";
@@ -17,6 +18,8 @@ export function CommitDetailView({ repository, sha, load = getCommit }: Props) {
     queryFn: () => load(repository, sha),
   });
 
+  const review = useLineReview(repository, { type: "commit", sha });
+
   if (query.isPending) return <Skeleton className="h-60 w-full" />;
   if (query.error) {
     return (
@@ -29,18 +32,21 @@ export function CommitDetailView({ repository, sha, load = getCommit }: Props) {
   const [title, ...body] = message.split("\n");
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-xl font-semibold break-words">{title}</h1>
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <header className="flex flex-col gap-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <h1 className="text-lg font-semibold break-words">{title}</h1>
+          <p className="font-mono text-xs text-muted-foreground">
+            {sha.slice(0, 12)}
+          </p>
+        </div>
         {body.join("\n").trim() && (
-          <p className="text-sm break-words whitespace-pre-wrap">
+          <p className="max-h-20 overflow-y-auto text-sm break-words whitespace-pre-wrap">
             {body.join("\n").trim()}
           </p>
         )}
-        <p className="font-mono text-xs text-muted-foreground">{sha}</p>
       </header>
-      <h2 className="text-sm font-medium">Changed files ({files.length})</h2>
-      <DiffViewer files={files} />
+      <DiffViewer files={files} review={review} />
     </div>
   );
 }

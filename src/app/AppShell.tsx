@@ -15,16 +15,19 @@ export function AppShell() {
 
   return (
     <TooltipProvider>
-      <SidebarProvider>
+      {/* The window itself never scrolls; only what is inside a screen does. */}
+      <SidebarProvider className="h-svh overflow-hidden">
         <AppSidebar current={selected} />
-        <SidebarInset className="min-w-0">
-          <header className="sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-b bg-background px-3">
+        <SidebarInset className="min-h-0 min-w-0 overflow-hidden">
+          <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
             <SidebarTrigger />
             <span className="truncate text-sm text-muted-foreground">
               {selected.fullName}
             </span>
           </header>
-          <Outlet />
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <Outlet />
+          </div>
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>

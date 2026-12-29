@@ -14,6 +14,7 @@ const commandErrorSchema = z.object({
     "network",
     "unavailable",
     "invalidResponse",
+    "rejected",
     "desktopRequired",
   ]),
   variable: z.string().optional(),
@@ -56,6 +57,8 @@ export function errorMessage(error: unknown): string {
       return "The server is having problems. Try again later.";
     case "invalidResponse":
       return "The server sent an unexpected response.";
+    case "rejected":
+      return "The comment was not accepted. Reload the page and try again.";
     case "desktopRequired":
       return "This is available only in the desktop app.";
   }
