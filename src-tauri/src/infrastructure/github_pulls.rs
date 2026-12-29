@@ -127,7 +127,10 @@ mod tests {
     #[tokio::test]
     async fn asks_for_one_page_and_reports_a_next_one() {
         let server = MockServer::start().await;
-        let next = format!("<{}/repos/acme/api/pulls?page=3>; rel=\"next\"", server.uri());
+        let next = format!(
+            "<{}/repos/acme/api/pulls?page=3>; rel=\"next\"",
+            server.uri()
+        );
         Mock::given(path("/repos/acme/api/pulls"))
             .and(query_param("page", "2"))
             .and(query_param("per_page", "25"))

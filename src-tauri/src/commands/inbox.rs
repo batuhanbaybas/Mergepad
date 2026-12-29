@@ -1,4 +1,4 @@
-//! IPC: `get_inbox`, `set_watch { repository, kinds }`,
+//! IPC: `get_inbox`, `set_watch { repository, kinds, includeOwn }`,
 //! `mark_read { ids }` (all when null), `check_now`.
 use serde::Serialize;
 use tauri::{AppHandle, State};
@@ -17,6 +17,7 @@ use crate::infrastructure::time;
 pub struct WatchDto {
     repository: Repository,
     kinds: Vec<ActivityKind>,
+    include_own: bool,
     checked_at: Option<u64>,
     error: Option<String>,
 }
@@ -49,6 +50,7 @@ impl From<Inbox> for InboxDto {
             .map(|w| WatchDto {
                 repository: w.repository,
                 kinds: w.kinds,
+                include_own: w.include_own,
                 checked_at: w.checked_at,
                 error: w.error,
             })
@@ -67,6 +69,7 @@ pub async fn get_inbox(state: State<'_, InboxState>) -> Result<InboxDto, Command
 pub async fn set_watch(
     repository: Repository,
     kinds: Option<Vec<ActivityKind>>,
+    include_own: bool,
     state: State<'_, InboxState>,
 ) -> Result<(), CommandError> {
     RepositoryRef::new(&repository.id, &repository.full_name)?;
@@ -75,7 +78,10 @@ pub async fn set_watch(
         .change(|inbox| match kinds {
             None => inbox.watches.retain(|w| Watch::key(&w.repository) != key),
             Some(kinds) => match inbox.watch(&key) {
-                Some(watch) => watch.kinds = kinds,
+                Some(watch) => {
+                    watch.kinds = kinds;
+                    watch.include_own = include_own;
+                }
                 None => inbox.watches.push(Watch {
                     repository,
                     kinds,
@@ -83,6 +89,8 @@ pub async fn set_watch(
                     checked_at: None,
                     error: None,
                     heads: Default::default(),
+                    tips: None,
+                    include_own,
                 }),
             },
         })

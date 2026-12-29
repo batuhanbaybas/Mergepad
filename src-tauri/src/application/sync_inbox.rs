@@ -30,24 +30,41 @@ pub fn apply(inbox: &mut Inbox, key: &str, found: Collected, began: u64) -> Vec<
     let floor = since(watch);
     let repository = watch.repository.clone();
     let kinds = watch.kinds.clone();
+    let include_own = watch.include_own;
 
     let pushed = found.heads.iter().filter_map(|(number, head)| {
         let known = watch.heads.get(number)?;
-        (known.sha != head.sha && !head.mine).then(|| Activity {
+        (known.sha != head.sha).then(|| Activity {
             id: format!("head:{number}:{}", head.sha),
             kind: ActivityKind::NewCommits,
             number: *number,
             title: head.title.clone(),
             actor: String::new(),
             at: began,
+            own: head.mine,
+            branch: None,
         })
     });
+    let pushed: Vec<Activity> = pushed.collect();
+    // A push to a pull request is already told as its new commits.
+    let told: HashSet<String> = pushed
+        .iter()
+        .filter(|_| kinds.contains(&ActivityKind::NewCommits))
+        .filter_map(|a| a.id.rsplit(':').next().map(str::to_owned))
+        .collect();
+    let again = |a: &Activity| {
+        a.kind == ActivityKind::Pushed
+            && a.id
+                .rsplit(':')
+                .next()
+                .is_some_and(|sha| told.contains(sha))
+    };
     let mut ids = seen;
     let fresh: Vec<Entry> = pushed
-        .collect::<Vec<_>>()
         .into_iter()
         .chain(found.activities)
-        .filter(|a| a.at >= floor && ids.insert(a.id.clone()))
+        .filter(|a| include_own || !a.own)
+        .filter(|a| !again(a) && a.at >= floor && ids.insert(a.id.clone()))
         .map(|activity| Entry {
             repository: repository.clone(),
             activity,
@@ -56,6 +73,7 @@ pub fn apply(inbox: &mut Inbox, key: &str, found: Collected, began: u64) -> Vec<
         .collect();
 
     watch.heads = found.heads;
+    watch.tips = Some(found.tips);
     watch.checked_at = Some(began);
     watch.error = None;
     inbox.entries.extend(fresh.iter().cloned());

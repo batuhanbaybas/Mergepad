@@ -40,6 +40,11 @@ async fn tells_what_concerns_the_user() {
     ]);
     serve(&server, "/repos/a/b/issues/3/timeline", timeline).await;
     serve(&server, "/repos/a/b/pulls/comments", json!([])).await;
+    let branches = json!([{"name": "main", "commit": {"sha": "def"}}]);
+    serve(&server, "/repos/a/b/branches", branches).await;
+    let commit = json!({"commit": {"message": "Ship it", "author": {"name": "Me"}},
+        "author": {"login": "me"}});
+    serve(&server, "/repos/a/b/commits/def", commit).await;
     let api = GitHub::new(ProviderConfig {
         base_url: Url::parse(&format!("{}/", server.uri())).unwrap(),
         token: Token::new("test-token"),
@@ -47,9 +52,14 @@ async fn tells_what_concerns_the_user() {
     .unwrap();
 
     let repository = RepositoryRef::new("1", "a/b").unwrap();
-    let found = api.collect(&repository, 1_760_000_000).await.unwrap();
+    let found = api.collect(&repository, 1_760_000_000, None).await.unwrap();
 
-    let kinds: Vec<_> = found.activities.iter().map(|a| a.kind).collect();
+    let kinds: Vec<_> = found
+        .activities
+        .iter()
+        .filter(|a| !a.own)
+        .map(|a| a.kind)
+        .collect();
     assert_eq!(
         kinds,
         [
@@ -59,4 +69,20 @@ async fn tells_what_concerns_the_user() {
         ]
     );
     assert_eq!(found.heads[&3].sha, "abc");
+
+    let known = [("main".to_owned(), "abc".to_owned())].into();
+    let later = api
+        .collect(&repository, 1_760_000_000, Some(&known))
+        .await
+        .unwrap();
+    let push = later
+        .activities
+        .iter()
+        .find(|a| a.branch.is_some())
+        .unwrap();
+    assert_eq!(
+        (push.kind, push.title.as_str()),
+        (ActivityKind::Pushed, "Ship it")
+    );
+    assert!(push.own);
 }

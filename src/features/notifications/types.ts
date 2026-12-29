@@ -10,6 +10,7 @@ export const kinds = {
   commented: "Comments and reviews",
   opened: "New pull requests",
   newCommits: "New commits",
+  pushed: "Pushes to any branch",
   merged: "Merged",
   closed: "Closed",
 } as const;
@@ -23,6 +24,7 @@ export const inboxSchema = z.object({
     .object({
       repository: repositorySchema,
       kinds: kindSchema.array(),
+      includeOwn: z.boolean(),
       checkedAt: z.number().nullable(),
       error: z.string().nullable(),
     })
@@ -39,6 +41,8 @@ export const inboxSchema = z.object({
         actor: z.string(),
         /** Unix seconds. */
         at: z.number(),
+        /** Set for a push, whose `number` is 0. */
+        branch: z.string().nullable(),
       }),
     })
     .array(),

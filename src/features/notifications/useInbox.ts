@@ -16,8 +16,12 @@ export function useInbox(service: InboxService = inboxService) {
   const reload = () => client.invalidateQueries({ queryKey });
 
   const watch = useMutation({
-    mutationFn: (change: { repository: Repository; kinds: Kind[] | null }) =>
-      service.watch(change.repository, change.kinds),
+    mutationFn: (change: {
+      repository: Repository;
+      kinds: Kind[] | null;
+      includeOwn: boolean;
+    }) =>
+      service.watch(change.repository, change.kinds, change.includeOwn),
     onSuccess: reload,
   });
   const markRead = useMutation({

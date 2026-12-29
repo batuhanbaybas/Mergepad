@@ -7,12 +7,13 @@ interface Props {
   repository: Repository;
   watch?: Watch;
   disabled: boolean;
-  onChange: (kinds: Kind[] | null) => void;
+  onChange: (kinds: Kind[] | null, includeOwn: boolean) => void;
 }
 
 /** Whether, and about what, one repository notifies. */
 export function RepositorySettings(props: Props) {
   const { repository, watch, disabled, onChange } = props;
+  const includeOwn = watch?.includeOwn ?? false;
 
   return (
     <Card className="gap-3 px-4 py-3">
@@ -20,7 +21,9 @@ export function RepositorySettings(props: Props) {
         <Checkbox
           checked={watch !== undefined}
           disabled={disabled}
-          onCheckedChange={(on) => onChange(on === true ? allKinds : null)}
+          onCheckedChange={(on) =>
+            onChange(on === true ? allKinds : null, includeOwn)
+          }
         />
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold break-all">
@@ -47,12 +50,21 @@ export function RepositorySettings(props: Props) {
                     allKinds.filter((k) =>
                       k === kind ? on === true : watch.kinds.includes(k),
                     ),
+                    includeOwn,
                   )
                 }
               />
               {kinds[kind]}
             </label>
           ))}
+          <label className="flex items-center gap-2 border-t pt-2 text-sm sm:col-span-2">
+            <Checkbox
+              checked={includeOwn}
+              disabled={disabled}
+              onCheckedChange={(on) => onChange(watch.kinds, on === true)}
+            />
+            Also notify me about my own actions
+          </label>
         </fieldset>
       )}
     </Card>

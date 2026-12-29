@@ -103,8 +103,9 @@ export function InboxView({ onOpen, onSettings, service }: Props) {
                       <span
                         className={`block text-sm break-words ${read ? "text-muted-foreground" : "font-semibold"}`}
                       >
-                        {kinds[activity.kind]} · #{activity.number}{" "}
-                        {activity.title}
+                        {activity.branch
+                          ? `Push to ${activity.branch} · ${activity.title}`
+                          : `${kinds[activity.kind]} · #${activity.number} ${activity.title}`}
                       </span>
                       <span className="block text-xs text-muted-foreground">
                         {repository.fullName}

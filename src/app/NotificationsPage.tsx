@@ -14,6 +14,13 @@ export function NotificationsPage() {
         onOpen={({ repository, activity }) => {
           // The pull request screen shows the selected repository.
           open(repository);
+          if (activity.branch) {
+            void navigate({
+              to: "/pull-requests",
+              search: { tab: "commits", branch: activity.branch },
+            });
+            return;
+          }
           void navigate({
             to: "/pull-requests/$number",
             params: { number: String(activity.number) },

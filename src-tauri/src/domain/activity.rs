@@ -17,6 +17,8 @@ pub enum ActivityKind {
     Approved,
     Commented,
     NewCommits,
+    /// Commits on a branch, pull request or not.
+    Pushed,
     Merged,
     Closed,
 }
@@ -32,7 +34,16 @@ pub struct Activity {
     pub actor: String,
     /// Unix seconds.
     pub at: u64,
+    /// Done by the signed-in user.
+    #[serde(default)]
+    pub own: bool,
+    /// Set for a push, which has no pull request (`number` is 0).
+    #[serde(default)]
+    pub branch: Option<String>,
 }
+
+/// Latest commit of each branch.
+pub type Tips = BTreeMap<String, String>;
 
 /// Where an open pull request stands.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -49,6 +60,7 @@ pub type Heads = BTreeMap<u64, Head>;
 pub struct Collected {
     pub activities: Vec<Activity>,
     pub heads: Heads,
+    pub tips: Tips,
 }
 
 pub trait ActivitySource {
@@ -58,6 +70,7 @@ pub trait ActivitySource {
         &self,
         repository: &RepositoryRef,
         since: u64,
+        tips: Option<&Tips>,
     ) -> impl Future<Output = Result<Collected, ProviderError>> + Send;
 }
 

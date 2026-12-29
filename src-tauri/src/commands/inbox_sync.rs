@@ -33,9 +33,10 @@ async fn collect(app: &AppHandle, watch: &Watch) -> Result<Collected, ProviderEr
     let target = RepositoryRef::new(&repository.id, &repository.full_name)?;
     let config = provider_config(repository.provider, &app.state::<AuthState>()).await?;
     let from = since(watch);
+    let tips = watch.tips.as_ref();
     match repository.provider {
-        ProviderKind::GitHub => GitHub::new(config)?.collect(&target, from).await,
-        ProviderKind::GitLab => GitLab::new(config)?.collect(&target, from).await,
+        ProviderKind::GitHub => GitHub::new(config)?.collect(&target, from, tips).await,
+        ProviderKind::GitLab => GitLab::new(config)?.collect(&target, from, tips).await,
     }
 }
 
@@ -87,13 +88,15 @@ fn line(entry: &Entry) -> String {
         ActivityKind::Approved => "Approved",
         ActivityKind::Commented => "New comment",
         ActivityKind::NewCommits => "New commits",
+        ActivityKind::Pushed => "Push",
         ActivityKind::Merged => "Merged",
         ActivityKind::Closed => "Closed",
     };
-    format!(
-        "{what} · #{} {}",
-        entry.activity.number, entry.activity.title
-    )
+    let activity = &entry.activity;
+    match &activity.branch {
+        Some(branch) => format!("{what} to {branch} · {}", activity.title),
+        None => format!("{what} · #{} {}", activity.number, activity.title),
+    }
 }
 
 /// A failed delivery loses nothing: the entry is already in the inbox.

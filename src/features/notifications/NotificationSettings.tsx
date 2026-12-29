@@ -46,15 +46,17 @@ export function NotificationSettings({ recent, loadAll, service }: Props) {
       repository={repository}
       watch={watched.get(repository.url)}
       disabled={watch.isPending}
-      onChange={(kinds) => watch.mutate({ repository, kinds })}
+      onChange={(kinds, includeOwn) =>
+        watch.mutate({ repository, kinds, includeOwn })
+      }
     />
   );
 
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">
-        Your own actions are never notified. Turning a repository on starts
-        from now; older activity is not fetched.
+        Turning a repository on starts from now; older activity is not
+        fetched.
       </p>
       {failure != null && (
         <p role="alert" className="text-sm text-destructive">

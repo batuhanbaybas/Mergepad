@@ -3,13 +3,16 @@ use serde::Deserialize;
 use super::gitlab::GitLab;
 use super::gitlab_notes::{Note, translate};
 use super::{http, time};
-use crate::domain::activity::{Activity, ActivityKind, ActivitySource, Collected, Head, mentions};
+use crate::domain::activity::{
+    Activity, ActivityKind, ActivitySource, Collected, Head, Tips, mentions,
+};
 use crate::domain::error::ProviderError;
 use crate::domain::pull_request::RepositoryRef;
 
 #[derive(Deserialize)]
 pub(super) struct User {
     pub username: String,
+    pub name: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -33,7 +36,6 @@ pub(super) struct Context<'a> {
 }
 
 impl Context<'_> {
-    /// `None` for the user's own actions.
     pub fn activity(
         &self,
         id: String,
@@ -41,13 +43,15 @@ impl Context<'_> {
         actor: &str,
         at: &str,
     ) -> Option<Activity> {
-        (!actor.eq_ignore_ascii_case(self.me)).then(|| Activity {
+        Some(Activity {
             id,
             kind,
             number: self.number,
             title: self.title.to_owned(),
             actor: actor.to_owned(),
             at: time::parse(at).unwrap_or_default(),
+            own: actor.eq_ignore_ascii_case(self.me),
+            branch: None,
         })
     }
 }
@@ -85,6 +89,7 @@ impl ActivitySource for GitLab {
         &self,
         repository: &RepositoryRef,
         since: u64,
+        tips: Option<&Tips>,
     ) -> Result<Collected, ProviderError> {
         let project = format!("api/v4/projects/{}", repository.id());
         let headers = self.headers()?;
@@ -114,8 +119,12 @@ impl ActivitySource for GitLab {
             let notes: Vec<Note> = http::get_all_pages(client, self.url(&path)?, &headers).await?;
             activities.extend(translate(&context, notes));
         }
+        let name = me.name.as_deref().unwrap_or(&me.username);
+        let (tips, pushed) = self.pushes(repository, name, tips).await?;
+        activities.extend(pushed);
         Ok(Collected {
             activities,
+            tips,
             heads: open
                 .into_iter()
                 .filter_map(|r| {

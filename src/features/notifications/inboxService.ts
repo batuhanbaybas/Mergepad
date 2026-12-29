@@ -7,8 +7,12 @@ export const inboxService = {
     return inboxSchema.parse(await runCommand("get_inbox", {}));
   },
   /** `null` stops watching the repository. */
-  async watch(repository: Repository, kinds: Kind[] | null) {
-    await runCommand("set_watch", { repository, kinds });
+  async watch(
+    repository: Repository,
+    kinds: Kind[] | null,
+    includeOwn: boolean,
+  ) {
+    await runCommand("set_watch", { repository, kinds, includeOwn });
   },
   /** `null` marks everything. */
   async markRead(ids: string[] | null) {

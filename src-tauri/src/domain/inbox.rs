@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use super::activity::{Activity, ActivityKind, Heads};
+use super::activity::{Activity, ActivityKind, Heads, Tips};
 use super::error::ProviderError;
 use super::repository::Repository;
 
@@ -17,6 +17,12 @@ pub struct Watch {
     pub error: Option<String>,
     #[serde(default)]
     pub heads: Heads,
+    /// `None` until the branches have been looked at once.
+    #[serde(default)]
+    pub tips: Option<Tips>,
+    /// Also tell about what the user did.
+    #[serde(default)]
+    pub include_own: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

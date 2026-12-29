@@ -46,18 +46,25 @@ describe("NotificationSettings", () => {
     const service = show([]);
     fireEvent.click(await screen.findByRole("checkbox", { name: /acme\/api/ }));
     await vi.waitFor(() =>
-      expect(service.watch).toHaveBeenCalledWith(repository, allKinds),
+      expect(service.watch).toHaveBeenCalledWith(repository, allKinds, false),
     );
   });
 
   it("drops one kind at a time", async () => {
-    const watch = { repository, kinds: allKinds, checkedAt: null, error: null };
+    const watch = {
+      repository,
+      kinds: allKinds,
+      includeOwn: false,
+      checkedAt: null,
+      error: null,
+    };
     const service = show([watch]);
     fireEvent.click(await screen.findByRole("checkbox", { name: "Merged" }));
     await vi.waitFor(() =>
       expect(service.watch).toHaveBeenCalledWith(
         repository,
         allKinds.filter((kind) => kind !== "merged"),
+        false,
       ),
     );
   });

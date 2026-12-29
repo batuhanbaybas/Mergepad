@@ -5,7 +5,7 @@ use serde::Deserialize;
 use super::github::GitHub;
 use super::github_timeline::{TimelineItem, mention, translate};
 use super::{http, time};
-use crate::domain::activity::{Activity, ActivityKind, ActivitySource, Collected, Head};
+use crate::domain::activity::{Activity, ActivityKind, ActivitySource, Collected, Head, Tips};
 use crate::domain::error::ProviderError;
 use crate::domain::pull_request::RepositoryRef;
 
@@ -57,7 +57,6 @@ pub(super) struct Context<'a> {
 }
 
 impl Context<'_> {
-    /// `None` for the user's own actions.
     pub fn activity(
         &self,
         id: String,
@@ -65,13 +64,15 @@ impl Context<'_> {
         actor: &str,
         at: &str,
     ) -> Option<Activity> {
-        (!actor.eq_ignore_ascii_case(self.me)).then(|| Activity {
+        Some(Activity {
             id,
             kind,
             number: self.number,
             title: self.title.to_owned(),
             actor: actor.to_owned(),
             at: time::parse(at).unwrap_or_default(),
+            own: actor.eq_ignore_ascii_case(self.me),
+            branch: None,
         })
     }
 }
@@ -91,6 +92,7 @@ impl ActivitySource for GitHub {
         &self,
         repository: &RepositoryRef,
         since: u64,
+        tips: Option<&Tips>,
     ) -> Result<Collected, ProviderError> {
         let repo = format!("repos/{}", repository.full_name());
         let headers = self.headers()?;
@@ -147,11 +149,15 @@ impl ActivitySource for GitHub {
             activities.extend(mention(&context, id, author, &note.updated_at, text));
         }
 
+        let (tips, pushed) = self.pushes(repository, &me.login, tips).await?;
+        activities.extend(pushed);
+
         // A renumbered or repeated page must not repeat an event.
         let mut ids = BTreeSet::new();
         activities.retain(|a| ids.insert(a.id.clone()));
         Ok(Collected {
             activities,
+            tips,
             heads: open.into_iter().map(|p| head(p, &me.login)).collect(),
         })
     }

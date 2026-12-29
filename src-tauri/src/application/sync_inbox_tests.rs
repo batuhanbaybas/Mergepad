@@ -20,6 +20,8 @@ fn inbox() -> (Inbox, String) {
         checked_at: None,
         error: None,
         heads: Default::default(),
+        tips: None,
+        include_own: false,
     };
     let inbox = Inbox {
         watches: vec![watch],
@@ -39,6 +41,8 @@ fn found(activities: &[(&str, ActivityKind, u64)], head: &str) -> Collected {
                 title: String::new(),
                 actor: "kim".to_owned(),
                 at: *at,
+                own: false,
+                branch: None,
             })
             .collect(),
         heads: [(
@@ -50,6 +54,7 @@ fn found(activities: &[(&str, ActivityKind, u64)], head: &str) -> Collected {
             },
         )]
         .into(),
+        tips: Default::default(),
     }
 }
 
@@ -92,4 +97,18 @@ fn asks_again_from_before_the_checkpoint() {
     let (mut inbox, key) = inbox();
     apply(&mut inbox, &key, found(&[], "a"), 5_000);
     assert_eq!(since(inbox.watch(&key).unwrap()), 5_000 - OVERLAP_SECS);
+}
+
+#[test]
+fn keeps_own_actions_only_when_asked_to() {
+    let (mut inbox, key) = inbox();
+    let own = || {
+        let mut found = found(&[("m", ActivityKind::Merged, 2_000)], "a");
+        found.activities[0].own = true;
+        found
+    };
+    apply(&mut inbox, &key, own(), 2_001);
+    assert!(inbox.entries.is_empty());
+    inbox.watch(&key).unwrap().include_own = true;
+    assert_eq!(apply(&mut inbox, &key, own(), 2_002).len(), 1);
 }
