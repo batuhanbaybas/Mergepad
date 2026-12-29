@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/atoms/card";
 import { Skeleton } from "@/components/ui/atoms/skeleton";
-import { DiffFile } from "@/shared/diff/DiffFile";
+import { DiffViewer } from "@/shared/diff/DiffViewer";
 import { errorMessage } from "@/shared/errors/commandError";
 import { getCommit, type HistoryTarget } from "./historyService";
 
@@ -40,9 +40,7 @@ export function CommitDetailView({ repository, sha, load = getCommit }: Props) {
         <p className="font-mono text-xs text-muted-foreground">{sha}</p>
       </header>
       <h2 className="text-sm font-medium">Changed files ({files.length})</h2>
-      {files.map((file) => (
-        <DiffFile key={file.path} file={file} />
-      ))}
+      <DiffViewer files={files} />
     </div>
   );
 }

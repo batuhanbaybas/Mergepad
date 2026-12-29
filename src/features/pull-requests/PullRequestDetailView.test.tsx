@@ -56,10 +56,13 @@ describe("PullRequestDetailView", () => {
     expect(container.querySelector("script, img, a[href]")).toBeNull();
   });
 
-  it("shows a diff when a file is opened", async () => {
-    await show();
+  it("shows the diff and switches to side by side", async () => {
+    const container = await show();
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Files (1)" }));
-    fireEvent.click(screen.getByRole("button", { name: /src\/login\.ts/ }));
-    expect(screen.getByText("+const limit = 5;")).toBeTruthy();
+    expect(container.querySelector("table")?.textContent).toContain(
+      "+const limit = 5;",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Split" }));
+    expect(container.querySelector("table")?.dataset.mode).toBe("split");
   });
 });

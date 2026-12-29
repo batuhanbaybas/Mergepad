@@ -10,7 +10,7 @@ export function PullRequestPage() {
   const number = Number(params.number);
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6">
       <Button asChild variant="ghost" size="sm" className="self-start">
         <Link to="/pull-requests">
           <ArrowLeft />

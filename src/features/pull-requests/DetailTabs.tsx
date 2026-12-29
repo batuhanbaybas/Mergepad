@@ -1,4 +1,4 @@
-import { DiffFile } from "@/shared/diff/DiffFile";
+import { DiffViewer } from "@/shared/diff/DiffViewer";
 import {
   Tabs,
   TabsContent,
@@ -30,9 +30,7 @@ export function DetailTabs({ detail }: { detail: PullRequestDetail }) {
         {files.length === 0 && (
           <p className="text-sm text-muted-foreground">No changed files.</p>
         )}
-        {files.map((file) => (
-          <DiffFile key={file.path} file={file} />
-        ))}
+        <DiffViewer files={files} />
       </TabsContent>
       <TabsContent value="comments" className="flex flex-col gap-2">
         {comments.length === 0 && (
