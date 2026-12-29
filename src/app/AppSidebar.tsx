@@ -1,11 +1,10 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -13,7 +12,7 @@ import {
   SidebarRail,
 } from "@/components/ui/atoms/sidebar";
 import {
-  SidebarRepositories,
+  RepositorySwitcher,
   useRepositorySelection,
   type Repository,
 } from "@/features/repositories";
@@ -23,6 +22,8 @@ import {
   sectionIds,
   sectionTitle,
 } from "./sections";
+// The version the desktop app is built with.
+import { version } from "../../src-tauri/tauri.conf.json";
 
 export function AppSidebar({ current }: { current: Repository }) {
   const { recent, open, remove } = useRepositorySelection();
@@ -38,27 +39,23 @@ export function AppSidebar({ current }: { current: Repository }) {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              variant="outline"
-              isActive={pathname === "/"}
-              tooltip="Open repository"
-            >
-              <Link to="/">
-                <Plus />
-                <span>Open repository</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <RepositorySwitcher
+          current={current}
+          recent={recent}
+          onOpen={(repository) => {
+            open(repository);
+            showList();
+          }}
+          onRemove={(repository) => {
+            const wasCurrent = repository.url === current.url;
+            remove(repository);
+            if (wasCurrent) showList();
+          }}
+          onBrowse={() => void navigate({ to: "/" })}
+        />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel title={current.fullName}>
-            <span className="truncate">{current.fullName}</span>
-          </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {sectionIds.map((id) => {
@@ -82,20 +79,10 @@ export function AppSidebar({ current }: { current: Repository }) {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-        <SidebarRepositories
-          current={current}
-          recent={recent}
-          onOpen={(repository) => {
-            open(repository);
-            showList();
-          }}
-          onRemove={(repository) => {
-            const wasCurrent = repository.url === current.url;
-            remove(repository);
-            if (wasCurrent) showList();
-          }}
-        />
       </SidebarContent>
+      <SidebarFooter className="group-data-[collapsible=icon]:hidden">
+        <p className="px-2 text-xs text-muted-foreground">Mergepad v{version}</p>
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   );
