@@ -5,6 +5,8 @@ mod comments_dto;
 pub mod error;
 pub mod history;
 mod history_dto;
+pub mod merge;
+pub mod merge_status;
 pub mod provider;
 pub mod pull_request_detail;
 pub mod pull_requests;

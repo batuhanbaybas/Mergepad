@@ -12,6 +12,7 @@ import {
   TabsTrigger,
 } from "@/components/ui/atoms/tabs";
 import { Conversation } from "./Conversation";
+import { MergeBox } from "./MergeBox";
 import { ReviewPanel } from "./ReviewPanel";
 import { reviewService, type Verdict } from "./reviewService";
 import { Markdown } from "@/shared/markdown/Markdown";
@@ -91,6 +92,7 @@ export function DetailTabs({ repository, detail }: Props) {
           onClose={() => setReviewing(false)}
         />
       )}
+      <MergeBox repository={repository} detail={detail} />
       <TabsList className="w-full">
         <TabsTrigger value="description">Description</TabsTrigger>
         <TabsTrigger value="files">Files ({files.length})</TabsTrigger>

@@ -6,7 +6,8 @@ use super::http;
 use crate::domain::error::ProviderError;
 use crate::domain::pull_request::RepositoryRef;
 use crate::domain::pull_request_detail::{
-    ChangedFile, Comment, FileStatus, PullRequestDetail, PullRequestDetailProvider, Verdict,
+    ChangedFile, Comment, FileStatus, PullRequestDetail, PullRequestDetailProvider, PullState,
+    Verdict,
 };
 
 #[derive(Deserialize)]
@@ -14,6 +15,9 @@ struct DetailResponse {
     #[serde(flatten)]
     summary: PullResponse,
     body: Option<String>,
+    state: Option<String>,
+    #[serde(default)]
+    merged: bool,
 }
 
 #[derive(Deserialize)]
@@ -106,7 +110,13 @@ impl PullRequestDetailProvider for GitHub {
             comments.extend(page.into_iter().filter_map(comment));
         }
         comments.sort_by(|a, b| a.created_at.cmp(&b.created_at));
+        let state = match found.state.as_deref() {
+            _ if found.merged => PullState::Merged,
+            Some("closed") => PullState::Closed,
+            _ => PullState::Open,
+        };
         Ok(PullRequestDetail {
+            state,
             diff_refs: found.summary.diff_refs(),
             summary: found.summary.into(),
             description: found.body.unwrap_or_default(),
