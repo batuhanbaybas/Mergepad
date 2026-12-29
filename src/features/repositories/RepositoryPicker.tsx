@@ -32,6 +32,7 @@ export function RepositoryPicker({ onContinue }: { onContinue: () => void }) {
   function dropCache(provider: Provider) {
     client.removeQueries({ queryKey: ["repositories", provider] });
     client.removeQueries({ queryKey: ["pullRequests", provider] });
+    client.removeQueries({ queryKey: ["history", provider] });
   }
 
   if (github.isPending || gitlab.isPending) {

@@ -16,7 +16,10 @@ pub fn run() {
             commands::auth::sign_out,
             commands::repositories::list_repositories,
             commands::pull_requests::list_pull_requests,
-            commands::pull_request_detail::get_pull_request
+            commands::pull_request_detail::get_pull_request,
+            commands::history::list_commits,
+            commands::history::list_branches,
+            commands::history::list_events
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

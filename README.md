@@ -14,6 +14,7 @@ TypeScript.
 - Open the last repository automatically on launch
 - List open pull/merge requests of one repository
 - Read the description, changed files with diffs, and comments
+- See recent commits, branches and repository activity
 
 Not there yet: notifications, background sync, writing reviews.
 
@@ -77,7 +78,7 @@ again after the Rust code is rebuilt.
 ```
 src/
   app/              routes and page composition
-  features/         auth, repositories, pull-requests
+  features/         auth, repositories, pull-requests, history
   components/ui/    shared UI (shadcn/ui)
   infrastructure/   Tauri bridge
 src-tauri/src/

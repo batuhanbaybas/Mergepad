@@ -1,9 +1,13 @@
 pub mod config;
 pub mod github;
 mod github_detail;
+mod github_events;
+mod github_history;
 mod github_pulls;
 pub mod gitlab;
 mod gitlab_detail;
+mod gitlab_events;
+mod gitlab_history;
 mod gitlab_pulls;
 mod http;
 pub mod keychain;

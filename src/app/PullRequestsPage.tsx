@@ -1,15 +1,17 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/atoms/button";
-import { PullRequestList } from "@/features/pull-requests";
 import {
   RepositorySwitcher,
   useRepositorySelection,
 } from "@/features/repositories";
+import { RepositoryTabs } from "./RepositoryTabs";
 
 export function PullRequestsPage() {
   const { selected, recent, open } = useRepositorySelection();
   const navigate = useNavigate();
+  // Kept in the URL so that "back" returns to the same tab.
+  const { tab = "pulls" } = useSearch({ from: "/pull-requests" });
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-8">
@@ -28,12 +30,13 @@ export function PullRequestsPage() {
               </Link>
             </Button>
           </div>
-          <h2 className="text-sm font-medium">
-            {selected.provider === "github" ? "Pull" : "Merge"} requests
-          </h2>
-          <PullRequestList
+          <RepositoryTabs
             repository={selected}
-            onOpen={(number) =>
+            tab={tab}
+            onTabChange={(next) =>
+              void navigate({ to: "/pull-requests", search: { tab: next } })
+            }
+            onOpenPullRequest={(number) =>
               void navigate({
                 to: "/pull-requests/$number",
                 params: { number: String(number) },

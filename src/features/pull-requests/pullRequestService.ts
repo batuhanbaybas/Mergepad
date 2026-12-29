@@ -1,4 +1,3 @@
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { runCommand } from "@/infrastructure/tauri/command";
 import {
   detailSchema,
@@ -30,9 +29,4 @@ export async function getPullRequest(
     number,
   });
   return detailSchema.parse(response);
-}
-
-/** Opens only web links; content here is written by other people. */
-export async function openExternal(url: string) {
-  if (/^https?:\/\//i.test(url)) await openUrl(url);
 }

@@ -1,5 +1,6 @@
 pub mod auth;
 pub mod error;
+pub mod history;
 pub mod provider;
 pub mod pull_request;
 pub mod pull_request_detail;

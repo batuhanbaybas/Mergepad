@@ -5,7 +5,8 @@ import { Card } from "@/components/ui/atoms/card";
 import { Skeleton } from "@/components/ui/atoms/skeleton";
 import { errorMessage } from "@/shared/errors/commandError";
 import { DetailTabs } from "./DetailTabs";
-import { getPullRequest, openExternal } from "./pullRequestService";
+import { openExternal } from "@/infrastructure/tauri/openExternal";
+import { getPullRequest } from "./pullRequestService";
 import type { RepositoryTarget } from "./types";
 
 interface Props {

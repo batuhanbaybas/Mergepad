@@ -11,6 +11,7 @@ import {
 } from "@/features/repositories";
 import { PullRequestPage } from "./PullRequestPage";
 import { PullRequestsPage } from "./PullRequestsPage";
+import { repositoryTabs, type RepositoryTab } from "./RepositoryTabs";
 
 const rootRoute = createRootRoute({
   component: () => <Outlet />,
@@ -35,6 +36,9 @@ const pullRequestsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/pull-requests",
   component: PullRequestsPage,
+  validateSearch: (search): { tab?: RepositoryTab } => ({
+    tab: repositoryTabs.find((tab) => tab === search.tab),
+  }),
 });
 
 const pullRequestRoute = createRoute({

@@ -1,6 +1,6 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { openExternal } from "./pullRequestService";
+import { openExternal } from "@/infrastructure/tauri/openExternal";
 
 /**
  * Renders untrusted text. Raw HTML is not rendered, images are not fetched
