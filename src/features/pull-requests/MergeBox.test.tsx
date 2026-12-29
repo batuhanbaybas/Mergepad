@@ -24,7 +24,7 @@ const detail = detailSchema.parse({
   diffRefs: { base: "b", start: "b", head: "h" },
 });
 
-function show(mergeability: MergeStatus["mergeability"]) {
+function show(mergeability: MergeStatus["mergeability"], onEnded = vi.fn()) {
   const service = {
     status: vi.fn().mockResolvedValue({
       mergeability,
@@ -39,6 +39,7 @@ function show(mergeability: MergeStatus["mergeability"]) {
         repository={{ provider: "github", id: "1", fullName: "a/b" }}
         detail={detail}
         service={service}
+        onEnded={onEnded}
       />
     </QueryClientProvider>,
   );
@@ -62,6 +63,17 @@ describe("MergeBox", () => {
       3,
       "h",
       "merge",
+    );
+  });
+
+  it("reports the end so the screen can be left", async () => {
+    const onEnded = vi.fn();
+    show("ready", onEnded);
+    await screen.findByText("All checks have passed");
+    fireEvent.click(button("Close"));
+    fireEvent.click(button("Confirm close"));
+    await vi.waitFor(() =>
+      expect(onEnded).toHaveBeenCalledWith({ number: 3, result: "closed" }),
     );
   });
 

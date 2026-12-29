@@ -8,12 +8,22 @@ import { MergeConfirm } from "./MergeConfirm";
 import { mergeService, type MergeMethod } from "./mergeService";
 import { checksSummary, mergeabilitySummary } from "./mergeSummary";
 import { StatusIcon } from "./StatusIcon";
-import type { PullRequestDetail, RepositoryTarget } from "./types";
+import type {
+  PullRequest,
+  PullRequestDetail,
+  RepositoryTarget,
+} from "./types";
 
 interface Props {
   repository: RepositoryTarget;
   detail: PullRequestDetail;
   service?: typeof mergeService;
+  onEnded?: (outcome: Outcome) => void;
+}
+
+export interface Outcome {
+  number: number;
+  result: "merged" | "closed";
 }
 
 const stateTones = {
@@ -65,7 +75,13 @@ export function MergeBox(props: Props) {
   async function confirm(method: MergeMethod) {
     if (action === "close") await service.close(repository, summary.number);
     else await service.merge(repository, summary.number, head ?? "", method);
+    // It is no longer open: leave the list without it, then reload the rest.
+    client.setQueryData<PullRequest[]>(["pullRequests", provider, id], (list) =>
+      list?.filter((item) => item.number !== summary.number),
+    );
+    const result = action === "close" ? "closed" : "merged";
     setAction(null);
+    props.onEnded?.({ number: summary.number, result });
     await client.invalidateQueries({ queryKey: ["pullRequests", provider, id] });
   }
 

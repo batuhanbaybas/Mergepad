@@ -1,5 +1,7 @@
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui/atoms/button";
+import { Card } from "@/components/ui/atoms/card";
 import { HistoryTab, type Destination } from "@/features/history";
 import { PullRequestList } from "@/features/pull-requests";
 import { useRepositorySelection } from "@/features/repositories";
@@ -9,7 +11,8 @@ export function PullRequestsPage() {
   const { selected } = useRepositorySelection();
   const navigate = useNavigate();
   // Kept in the URL so that "back" returns to the same section.
-  const { tab = "pulls", branch } = useSearch({ from: "/pull-requests" });
+  const search = useSearch({ from: "/pull-requests" });
+  const { tab = "pulls", branch, done, number } = search;
 
   function select(to: Destination) {
     if (to.type === "pull") {
@@ -42,6 +45,16 @@ export function PullRequestsPage() {
       <h1 className="text-lg font-semibold">
         {sectionTitle(tab, selected.provider)}
       </h1>
+      {done && number !== undefined && (
+        <Card
+          role="status"
+          className="flex-row items-center gap-2 px-3 py-2 text-sm"
+        >
+          <CircleCheck className="size-4 text-green-600 dark:text-green-400" />
+          {selected.provider === "github" ? "Pull request #" : "Merge request !"}
+          {number} was {done === "merged" ? "merged" : "closed without merging"}.
+        </Card>
+      )}
       {tab === "pulls" ? (
         <PullRequestList
           repository={selected}
