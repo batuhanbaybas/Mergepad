@@ -1,31 +1,70 @@
 # Mergepad
 
-A desktop app for following GitHub pull requests and GitLab merge requests, so
-that review requests do not get missed. Built with Tauri 2, Rust, React and
-TypeScript.
+A desktop app for following and handling GitHub pull requests and GitLab merge
+requests, so that review requests and important updates do not get missed.
+Built with Tauri 2, Rust, React and TypeScript.
 
-> Early development. Mergepad publishes comments, replies and review verdicts,
-> and only when you press the button for it. It never merges anything.
+> Early development. Mergepad changes something on GitHub or GitLab (comments,
+> review verdicts, merging, closing, deleting a branch) only when you press the
+> button for it.
 
 ## Features
 
+### Repositories
+
 - Sign in with GitHub or GitLab (OAuth device flow); no password enters the app
-- Browse and search your repositories, and jump back to recent ones
-- Open the last repository automatically on launch
-- List open pull/merge requests of one repository
+- Work on one repository at a time: search them all, jump between recent ones,
+  and reopen the last one on launch
+
+### Review
+
 - Read the description, changed files with diffs, and comments
 - Browse diffs in a read-only editor view: folder tree, file filter, unified or
   side by side, changed words highlighted, `J`/`K` to move between files
-- Comment on lines of a pull request or commit diff; comments appear on
-  GitHub or GitLab
+- Comment on lines of a pull request or commit diff
 - Reply to comments, resolve conversations, approve or request changes
   (GitLab has no "request changes" here)
 - See which files have comments, list them all, and step through them with
   `N`/`P`
-- See recent commits with their diffs, branches and repository activity, all
-  inside the app
 
-Not there yet: notifications, background sync, editing or deleting comments, merging.
+### Merging and branches
+
+- See checks and whether a request can be merged
+- Merge (merge commit, squash, or rebase on GitHub) or close it
+- Delete branches, including the one just merged; protected and default
+  branches cannot be deleted
+
+### History
+
+- Recent commits with their diffs, branches and repository activity
+- Long lists are fetched from the provider one page at a time
+
+### Notifications
+
+- Choose which repositories notify you, and about what: review requests,
+  mentions, assignments, requested changes, approvals, comments, new, merged and
+  closed requests, new commits, and pushes to any branch
+- Your own actions are left out unless you turn them on for a repository
+- Unread count in the sidebar, desktop notifications, and a list where you can
+  mark them read or select and delete them
+
+## How notifications work
+
+There is no server: the app itself asks GitHub and GitLab what changed, about
+every 20 seconds (less often the more repositories you watch) and when you
+return to its window.
+
+- **It has to be running.** Closing the window stops the checks.
+- Watching a repository starts from that moment. After a restart, the app
+  catches up from its last successful check.
+- Several pushes to a branch between two checks are reported as one.
+- A review requested from a team you belong to is not matched.
+- A mention added by editing an old comment can be missed.
+- Development builds on macOS may not show desktop notifications; the list and
+  the badge in the app work regardless.
+
+Not there yet: running in the background with the window closed, editing or
+deleting comments.
 
 ## Requirements
 
@@ -75,9 +114,11 @@ app.
 - Tokens are stored in the OS credential store (Keychain on macOS) and are only
   handled by the Rust side.
 - GitHub requires the `repo` scope to list private repositories. Mergepad writes only what
-  you submit. GitLab needs the `api` scope for the same reason.
+  you ask it to. GitLab needs the `api` scope for the same reason.
 - Pull request content is treated as untrusted: raw HTML is not rendered and
   remote images are not loaded automatically.
+- Notifications and watch settings are kept in a local file in the app's data
+  folder. It holds repository names and the titles of activity, no tokens.
 
 On macOS, development builds are unsigned, so Keychain may ask for your password
 again after the Rust code is rebuilt.
@@ -87,13 +128,14 @@ again after the Rust code is rebuilt.
 ```
 src/
   app/              routes and page composition
-  features/         auth, repositories, pull-requests, history
+  features/         auth, repositories, pull-requests, history, notifications
   components/ui/    shared UI (shadcn/ui)
+  shared/           formatting, errors, pagination
   infrastructure/   Tauri bridge
 src-tauri/src/
   domain/           entities and ports
   application/      use cases
-  infrastructure/   GitHub, GitLab, OAuth, keychain
+  infrastructure/   GitHub, GitLab, OAuth, keychain, inbox file
   commands/         IPC handlers
 ```
 
