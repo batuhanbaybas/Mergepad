@@ -15,6 +15,8 @@ const commandErrorSchema = z.object({
     "unavailable",
     "invalidResponse",
     "rejected",
+    "protectedBranch",
+    "branchMoved",
     "desktopRequired",
   ]),
   variable: z.string().optional(),
@@ -59,6 +61,10 @@ export function errorMessage(error: unknown): string {
       return "The server sent an unexpected response.";
     case "rejected":
       return "The provider did not accept this. Reload the page and try again.";
+    case "protectedBranch":
+      return "This branch is protected and cannot be deleted.";
+    case "branchMoved":
+      return "The branch has new commits. Refresh the list and check again.";
     case "desktopRequired":
       return "This is available only in the desktop app.";
   }

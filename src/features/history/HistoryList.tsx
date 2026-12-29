@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/atoms/button";
 import { Card } from "@/components/ui/atoms/card";
@@ -12,9 +13,11 @@ interface Props {
   note: string;
   load: () => Promise<HistoryEntry[]>;
   onSelect: (to: Destination) => void;
+  renderRow?: (entry: HistoryEntry) => ReactNode;
 }
 
-export function HistoryList({ queryKey, note, load, onSelect }: Props) {
+export function HistoryList(props: Props) {
+  const { queryKey, note, load, onSelect, renderRow } = props;
   const query = useQuery({ queryKey, queryFn: load });
 
   if (query.isPending) return <Skeleton className="h-40 w-full" />;
@@ -51,9 +54,16 @@ export function HistoryList({ queryKey, note, load, onSelect }: Props) {
       {query.data && query.data.length > 0 && (
         <Card className="overflow-hidden py-0">
           <ul className="divide-y">
-            {query.data.map((entry) => (
-              <HistoryRow key={entry.key} entry={entry} onSelect={onSelect} />
-            ))}
+            {query.data.map(
+              renderRow ??
+                ((entry) => (
+                  <HistoryRow
+                    key={entry.key}
+                    entry={entry}
+                    onSelect={onSelect}
+                  />
+                )),
+            )}
           </ul>
         </Card>
       )}

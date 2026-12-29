@@ -12,15 +12,13 @@ async fn send(
     method: Method,
     url: Url,
     headers: &HeaderMap,
-    body: &Value,
+    body: Option<&Value>,
 ) -> Result<Response, ProviderError> {
-    let response = client
-        .request(method, url)
-        .headers(headers.clone())
-        .json(body)
-        .send()
-        .await
-        .map_err(|_| ProviderError::Network)?;
+    let mut request = client.request(method, url).headers(headers.clone());
+    if let Some(body) = body {
+        request = request.json(body);
+    }
+    let response = request.send().await.map_err(|_| ProviderError::Network)?;
     match response.status() {
         status if status.is_success() => Ok(response),
         StatusCode::BAD_REQUEST | StatusCode::CONFLICT | StatusCode::UNPROCESSABLE_ENTITY => {
@@ -38,7 +36,7 @@ pub async fn post(
     headers: &HeaderMap,
     body: &Value,
 ) -> Result<(), ProviderError> {
-    send(client, Method::POST, url, headers, body).await?;
+    send(client, Method::POST, url, headers, Some(body)).await?;
     Ok(())
 }
 
@@ -48,7 +46,7 @@ pub async fn put(
     headers: &HeaderMap,
     body: &Value,
 ) -> Result<(), ProviderError> {
-    send(client, Method::PUT, url, headers, body).await?;
+    send(client, Method::PUT, url, headers, Some(body)).await?;
     Ok(())
 }
 
@@ -59,9 +57,14 @@ pub async fn post_for<T: DeserializeOwned>(
     headers: &HeaderMap,
     body: &Value,
 ) -> Result<T, ProviderError> {
-    send(client, Method::POST, url, headers, body)
+    send(client, Method::POST, url, headers, Some(body))
         .await?
         .json()
         .await
         .map_err(|_| ProviderError::InvalidResponse)
+}
+
+pub async fn delete(client: &Client, url: Url, headers: &HeaderMap) -> Result<(), ProviderError> {
+    send(client, Method::DELETE, url, headers, None).await?;
+    Ok(())
 }

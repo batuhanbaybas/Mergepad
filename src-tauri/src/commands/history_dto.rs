@@ -1,7 +1,8 @@
 use serde::Serialize;
 
 use super::pull_request_detail::FileDto;
-use crate::domain::history::{Branch, Commit, CommitDetail, Event, EventKind, EventTarget};
+use crate::domain::branch::Branch;
+use crate::domain::history::{Commit, CommitDetail, Event, EventKind, EventTarget};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -18,6 +19,8 @@ pub struct CommitDto {
 pub struct BranchDto {
     name: String,
     is_protected: bool,
+    is_default: bool,
+    sha: String,
 }
 
 #[derive(Serialize)]
@@ -69,6 +72,8 @@ impl From<Branch> for BranchDto {
         Self {
             name: value.name,
             is_protected: value.is_protected,
+            is_default: value.is_default,
+            sha: value.sha,
         }
     }
 }

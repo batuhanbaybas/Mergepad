@@ -1,5 +1,6 @@
 use std::future::Future;
 
+use super::branch::Branch;
 use super::error::ProviderError;
 use super::pull_request::RepositoryRef;
 use super::pull_request_detail::ChangedFile;
@@ -11,12 +12,6 @@ pub struct Commit {
     pub author: String,
     pub committed_at: String,
     pub url: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Branch {
-    pub name: String,
-    pub is_protected: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
