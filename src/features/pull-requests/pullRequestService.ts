@@ -1,4 +1,5 @@
 import { runCommand } from "@/infrastructure/tauri/command";
+import { pageSchema } from "@/shared/pagination/page";
 import {
   detailSchema,
   pullRequestSchema,
@@ -9,13 +10,16 @@ export async function listPullRequests({
   provider,
   id,
   fullName,
-}: RepositoryTarget) {
+}: RepositoryTarget,
+  page: number,
+) {
   const response = await runCommand("list_pull_requests", {
     provider,
     repositoryId: id,
     fullName,
+    page,
   });
-  return pullRequestSchema.array().parse(response);
+  return pageSchema(pullRequestSchema).parse(response);
 }
 
 export async function getPullRequest(

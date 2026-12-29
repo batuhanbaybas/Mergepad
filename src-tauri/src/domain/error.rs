@@ -24,4 +24,5 @@ pub enum ProviderError {
     ProtectedBranch,
     /// The branch has commits the user has not seen.
     BranchMoved,
+    NotFound,
 }

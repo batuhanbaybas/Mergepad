@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/atoms/button";
 import { Card } from "@/components/ui/atoms/card";
 import { errorMessage } from "@/shared/errors/commandError";
+import type { Page } from "@/shared/pagination/page";
 import { MergeConfirm } from "./MergeConfirm";
 import { mergeService, type MergeMethod } from "./mergeService";
 import { checksSummary, mergeabilitySummary } from "./mergeSummary";
@@ -78,8 +79,13 @@ export function MergeBox(props: Props) {
     if (action === "close") await service.close(repository, summary.number);
     else await service.merge(repository, summary.number, head ?? "", method);
     // It is no longer open: leave the list without it, then reload the rest.
-    client.setQueryData<PullRequest[]>(["pullRequests", provider, id], (list) =>
-      list?.filter((item) => item.number !== summary.number),
+    client.setQueriesData<Page<PullRequest>>(
+      { queryKey: ["pullRequests", provider, id, "list"] },
+      (page) =>
+        page && {
+          ...page,
+          items: page.items.filter((item) => item.number !== summary.number),
+        },
     );
     const result = action === "close" ? "closed" : "merged";
     setAction(null);

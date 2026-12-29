@@ -2,6 +2,7 @@ use std::future::Future;
 
 use super::branch::Branch;
 use super::error::ProviderError;
+use super::page::{Page, PageNumber};
 use super::pull_request::RepositoryRef;
 use super::pull_request_detail::ChangedFile;
 
@@ -69,23 +70,25 @@ impl CommitId {
     }
 }
 
-/// Repository history. Commits and events are the latest page only;
-/// branches are complete.
+/// Repository history, one page at a time.
 pub trait HistoryProvider {
-    /// Latest commits of `branch`, or of the default branch.
+    /// Commits of `branch`, or of the default branch, newest first.
     fn commits(
         &self,
         repository: &RepositoryRef,
         branch: Option<&str>,
-    ) -> impl Future<Output = Result<Vec<Commit>, ProviderError>> + Send;
+        page: PageNumber,
+    ) -> impl Future<Output = Result<Page<Commit>, ProviderError>> + Send;
     fn branches(
         &self,
         repository: &RepositoryRef,
-    ) -> impl Future<Output = Result<Vec<Branch>, ProviderError>> + Send;
+        page: PageNumber,
+    ) -> impl Future<Output = Result<Page<Branch>, ProviderError>> + Send;
     fn events(
         &self,
         repository: &RepositoryRef,
-    ) -> impl Future<Output = Result<Vec<Event>, ProviderError>> + Send;
+        page: PageNumber,
+    ) -> impl Future<Output = Result<Page<Event>, ProviderError>> + Send;
     fn commit(
         &self,
         repository: &RepositoryRef,

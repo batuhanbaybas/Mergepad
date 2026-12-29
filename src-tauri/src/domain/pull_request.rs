@@ -1,6 +1,7 @@
 use std::future::Future;
 
 use super::error::ProviderError;
+use super::page::{Page, PageNumber};
 
 /// Open pull request (GitHub) or merge request (GitLab).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -55,11 +56,12 @@ impl RepositoryRef {
 }
 
 pub trait PullRequestProvider {
-    /// Every open request of the repository, or an error; never partial.
+    /// Open requests of the repository, newest first.
     fn list_open(
         &self,
         repository: &RepositoryRef,
-    ) -> impl Future<Output = Result<Vec<PullRequest>, ProviderError>> + Send;
+        page: PageNumber,
+    ) -> impl Future<Output = Result<Page<PullRequest>, ProviderError>> + Send;
 }
 
 #[cfg(test)]

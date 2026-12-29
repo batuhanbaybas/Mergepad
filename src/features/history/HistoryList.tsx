@@ -5,20 +5,27 @@ import { Button } from "@/components/ui/atoms/button";
 import { Card } from "@/components/ui/atoms/card";
 import { Skeleton } from "@/components/ui/atoms/skeleton";
 import { errorMessage } from "@/shared/errors/commandError";
+import { Pager } from "@/shared/pagination/Pager";
+import type { Page } from "@/shared/pagination/page";
 import { HistoryRow } from "./HistoryRow";
 import type { Destination, HistoryEntry } from "./historyService";
 
 interface Props {
   queryKey: readonly string[];
   note: string;
-  load: () => Promise<HistoryEntry[]>;
+  load: (page: number) => Promise<Page<HistoryEntry>>;
+  page: number;
+  onPage: (page: number) => void;
   onSelect: (to: Destination) => void;
   renderRow?: (entry: HistoryEntry) => ReactNode;
 }
 
 export function HistoryList(props: Props) {
-  const { queryKey, note, load, onSelect, renderRow } = props;
-  const query = useQuery({ queryKey, queryFn: load });
+  const { queryKey, note, load, page, onPage, onSelect, renderRow } = props;
+  const query = useQuery({
+    queryKey: [...queryKey, page],
+    queryFn: () => load(page),
+  });
 
   if (query.isPending) return <Skeleton className="h-40 w-full" />;
 
@@ -46,15 +53,15 @@ export function HistoryList(props: Props) {
           {errorMessage(query.error)}
         </Card>
       )}
-      {query.data?.length === 0 && (
+      {query.data?.items.length === 0 && (
         <Card className="items-center text-sm text-muted-foreground">
           Nothing here yet.
         </Card>
       )}
-      {query.data && query.data.length > 0 && (
+      {query.data && query.data.items.length > 0 && (
         <Card className="overflow-hidden py-0">
           <ul className="divide-y">
-            {query.data.map(
+            {query.data.items.map(
               renderRow ??
                 ((entry) => (
                   <HistoryRow
@@ -67,6 +74,11 @@ export function HistoryList(props: Props) {
           </ul>
         </Card>
       )}
+      <Pager
+        page={page}
+        hasNext={query.data?.hasNext ?? false}
+        onPage={onPage}
+      />
     </div>
   );
 }

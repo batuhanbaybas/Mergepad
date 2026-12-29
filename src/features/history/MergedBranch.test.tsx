@@ -12,9 +12,8 @@ function show(change: { sha?: string; isProtected?: boolean } = {}) {
     isDefault: false,
     ...change,
   };
-  const entry = { key: "fix", title: "fix", detail: "", branch };
   const service = {
-    list: vi.fn().mockResolvedValue([entry]),
+    get: vi.fn().mockResolvedValue(branch),
     remove: vi.fn().mockResolvedValue(undefined),
   };
   render(
@@ -53,7 +52,7 @@ describe("MergedBranch", () => {
 
   it("does not offer a branch that has newer commits", async () => {
     const service = show({ sha: "def" });
-    await vi.waitFor(() => expect(service.list).toHaveBeenCalled());
+    await vi.waitFor(() => expect(service.get).toHaveBeenCalled());
     await new Promise((done) => setTimeout(done, 20));
     expect(offer()).toBeNull();
   });

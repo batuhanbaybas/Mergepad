@@ -9,6 +9,7 @@ use super::http;
 use crate::domain::branch::Branch;
 use crate::domain::error::ProviderError;
 use crate::domain::history::{Commit, CommitDetail, CommitId, Event, HistoryProvider};
+use crate::domain::page::{Page, PageNumber};
 use crate::domain::pull_request::RepositoryRef;
 
 #[derive(Deserialize)]
@@ -46,51 +47,55 @@ impl HistoryProvider for GitHub {
         &self,
         repository: &RepositoryRef,
         branch: Option<&str>,
-    ) -> Result<Vec<Commit>, ProviderError> {
-        let path = format!("repos/{}/commits?per_page=50", repository.full_name());
+        page: PageNumber,
+    ) -> Result<Page<Commit>, ProviderError> {
+        let path = format!("repos/{}/commits", repository.full_name());
         let mut url = self.url(&path)?;
         if let Some(branch) = branch {
             url.query_pairs_mut().append_pair("sha", branch);
         }
-        let found: Vec<CommitResponse> =
-            http::get_one(self.client(), url, &self.headers()?).await?;
-        Ok(found
-            .into_iter()
-            .map(|item| Commit {
-                title: item
-                    .commit
-                    .message
-                    .lines()
-                    .next()
-                    .unwrap_or_default()
-                    .to_owned(),
-                author: match item.author {
-                    Some(user) => login(Some(user)),
-                    None => item.commit.author.name,
-                },
-                committed_at: item.commit.author.date,
-                sha: item.sha,
-                url: item.html_url,
-            })
-            .collect())
+        let found: Page<CommitResponse> =
+            http::get_page(self.client(), url, &self.headers()?, page).await?;
+        Ok(found.map(|item| Commit {
+            title: item
+                .commit
+                .message
+                .lines()
+                .next()
+                .unwrap_or_default()
+                .to_owned(),
+            author: match item.author {
+                Some(user) => login(Some(user)),
+                None => item.commit.author.name,
+            },
+            committed_at: item.commit.author.date,
+            sha: item.sha,
+            url: item.html_url,
+        }))
     }
 
-    async fn branches(&self, repository: &RepositoryRef) -> Result<Vec<Branch>, ProviderError> {
-        let path = format!("repos/{}/branches?per_page=100", repository.full_name());
-        let found: Vec<BranchResponse> =
-            http::get_all_pages(self.client(), self.url(&path)?, &self.headers()?).await?;
+    async fn branches(
+        &self,
+        repository: &RepositoryRef,
+        page: PageNumber,
+    ) -> Result<Page<Branch>, ProviderError> {
+        let path = format!("repos/{}/branches", repository.full_name());
+        let url = self.url(&path)?;
+        let found: Page<BranchResponse> =
+            http::get_page(self.client(), url, &self.headers()?, page).await?;
         let default = self.default_branch(repository).await?;
-        Ok(found
-            .into_iter()
-            .map(|item| branch(item, &default))
-            .collect())
+        Ok(found.map(|item| branch(item, &default)))
     }
 
-    async fn events(&self, repository: &RepositoryRef) -> Result<Vec<Event>, ProviderError> {
-        let path = format!("repos/{}/events?per_page=50", repository.full_name());
-        let found: Vec<EventResponse> =
-            http::get_one(self.client(), self.url(&path)?, &self.headers()?).await?;
-        Ok(found.into_iter().map(event).collect())
+    async fn events(
+        &self,
+        repository: &RepositoryRef,
+        page: PageNumber,
+    ) -> Result<Page<Event>, ProviderError> {
+        let url = self.url(&format!("repos/{}/events", repository.full_name()))?;
+        let found: Page<EventResponse> =
+            http::get_page(self.client(), url, &self.headers()?, page).await?;
+        Ok(found.map(event))
     }
 
     /// GitHub returns at most the first 300 files here.

@@ -6,6 +6,7 @@ use reqwest::{Client, Response, StatusCode, Url, redirect};
 use serde::de::DeserializeOwned;
 
 use crate::domain::error::ProviderError;
+use crate::domain::page::{Page, PageNumber};
 
 const MAX_PAGES: usize = 200;
 const MAX_ATTEMPTS: u32 = 3;
@@ -44,6 +45,25 @@ pub async fn get_all_pages<T: DeserializeOwned>(
         None => Ok(items),
         Some(_) => Err(ProviderError::InvalidResponse),
     }
+}
+
+/// Just the requested page, and whether the provider says there is another.
+pub async fn get_page<T: DeserializeOwned>(
+    client: &Client,
+    mut url: Url,
+    headers: &HeaderMap,
+    page: PageNumber,
+) -> Result<Page<T>, ProviderError> {
+    url.query_pairs_mut()
+        .append_pair("per_page", &PageNumber::SIZE.to_string())
+        .append_pair("page", &page.get().to_string());
+    let response = get_with_retry(client, url.clone(), headers).await?;
+    let has_next = next_page(response.headers(), &url)?.is_some();
+    let items = response
+        .json()
+        .await
+        .map_err(|_| ProviderError::InvalidResponse)?;
+    Ok(Page { items, has_next })
 }
 
 /// A single object, with the same retry and error rules as lists.
@@ -96,6 +116,7 @@ pub(super) fn classify(status: StatusCode, headers: &HeaderMap) -> ProviderError
         StatusCode::TOO_MANY_REQUESTS => ProviderError::RateLimited { retry_after_secs },
         StatusCode::FORBIDDEN if exhausted => ProviderError::RateLimited { retry_after_secs },
         StatusCode::FORBIDDEN => ProviderError::Forbidden,
+        StatusCode::NOT_FOUND => ProviderError::NotFound,
         status if status.is_server_error() => ProviderError::Unavailable,
         _ => ProviderError::InvalidResponse,
     }

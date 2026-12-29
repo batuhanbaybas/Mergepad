@@ -10,6 +10,8 @@ import {
 } from "@/features/repositories";
 import { AppShell } from "./AppShell";
 import { CommitPage } from "./CommitPage";
+import { NotificationsPage } from "./NotificationsPage";
+import { SettingsPage } from "./SettingsPage";
 import { PullRequestPage } from "./PullRequestPage";
 import { PullRequestsPage } from "./PullRequestsPage";
 import { sectionIds, type SectionId } from "./sections";
@@ -48,6 +50,8 @@ const pullRequestsRoute = createRoute({
     /** Its branch and the revision it ended at. */
     source?: string;
     head?: string;
+    /** Of the list on screen; absent means the first. */
+    page?: number;
   } => ({
     tab: sectionIds.find((tab) => tab === search.tab),
     branch: typeof search.branch === "string" ? search.branch : undefined,
@@ -58,6 +62,12 @@ const pullRequestsRoute = createRoute({
     number: typeof search.number === "number" ? search.number : undefined,
     source: typeof search.source === "string" ? search.source : undefined,
     head: typeof search.head === "string" ? search.head : undefined,
+    page:
+      typeof search.page === "number" &&
+      Number.isInteger(search.page) &&
+      search.page > 1
+        ? search.page
+        : undefined,
   }),
 });
 
@@ -73,7 +83,21 @@ const commitRoute = createRoute({
   component: CommitPage,
 });
 
+const notificationsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/notifications",
+  component: NotificationsPage,
+});
+
+const settingsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/settings",
+  component: SettingsPage,
+});
+
 const routeTree = rootRoute.addChildren([
+  notificationsRoute,
+  settingsRoute,
   commitRoute,
   indexRoute,
   pullRequestsRoute,

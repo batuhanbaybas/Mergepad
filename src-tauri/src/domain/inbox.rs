@@ -1,0 +1,79 @@
+use serde::{Deserialize, Serialize};
+
+use super::activity::{Activity, ActivityKind, Heads};
+use super::error::ProviderError;
+use super::repository::Repository;
+
+/// A repository the user wants to hear about.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Watch {
+    pub repository: Repository,
+    /// What is shown and notified; everything else is still recorded.
+    pub kinds: Vec<ActivityKind>,
+    /// Nothing before this is of interest.
+    pub started_at: u64,
+    /// The checkpoint: everything up to here has been stored.
+    pub checked_at: Option<u64>,
+    pub error: Option<String>,
+    #[serde(default)]
+    pub heads: Heads,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Entry {
+    pub repository: Repository,
+    pub activity: Activity,
+    pub read: bool,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Inbox {
+    #[serde(default)]
+    pub watches: Vec<Watch>,
+    /// Newest first.
+    #[serde(default)]
+    pub entries: Vec<Entry>,
+}
+
+pub trait InboxStore {
+    fn load(&self) -> Result<Inbox, ProviderError>;
+    /// All or nothing.
+    fn save(&self, inbox: &Inbox) -> Result<(), ProviderError>;
+}
+
+impl Entry {
+    /// Unique in the whole inbox.
+    pub fn id(&self) -> String {
+        format!("{}/{}", Watch::key(&self.repository), self.activity.id)
+    }
+}
+
+impl Watch {
+    /// Unique across providers and self-hosted instances.
+    pub fn key(repository: &Repository) -> String {
+        let Repository {
+            provider, host, id, ..
+        } = repository;
+        format!("{provider:?}:{host}:{id}")
+    }
+}
+
+impl Inbox {
+    pub fn watch(&mut self, key: &str) -> Option<&mut Watch> {
+        self.watches
+            .iter_mut()
+            .find(|w| Watch::key(&w.repository) == key)
+    }
+
+    /// Entries of the kinds the user chose for their repository. Those of a
+    /// repository no longer watched stay until read.
+    pub fn visible(&self) -> impl Iterator<Item = &Entry> {
+        self.entries.iter().filter(|entry| {
+            let key = Watch::key(&entry.repository);
+            self.watches
+                .iter()
+                .find(|w| Watch::key(&w.repository) == key)
+                .map_or(!entry.read, |w| w.kinds.contains(&entry.activity.kind))
+        })
+    }
+}

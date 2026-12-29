@@ -1,6 +1,8 @@
 export { RepositorySwitcher } from "./RepositorySwitcher";
 export { RepositoryPicker } from "./RepositoryPicker";
-export type { Repository } from "./types";
+export type { Provider, Repository } from "./types";
+export { repositorySchema } from "./types";
+export { listRepositories } from "./repositoryService";
 export {
   restoreLastRepository,
   useRepositorySelection,

@@ -8,6 +8,7 @@ use super::http;
 use crate::domain::branch::Branch;
 use crate::domain::error::ProviderError;
 use crate::domain::history::{Commit, CommitDetail, CommitId, Event, HistoryProvider};
+use crate::domain::page::{Page, PageNumber};
 use crate::domain::pull_request::RepositoryRef;
 
 #[derive(Deserialize)]
@@ -31,44 +32,45 @@ impl HistoryProvider for GitLab {
         &self,
         repository: &RepositoryRef,
         branch: Option<&str>,
-    ) -> Result<Vec<Commit>, ProviderError> {
-        let path = format!(
-            "api/v4/projects/{}/repository/commits?per_page=50",
-            repository.id()
-        );
+        page: PageNumber,
+    ) -> Result<Page<Commit>, ProviderError> {
+        let path = format!("api/v4/projects/{}/repository/commits", repository.id());
         let mut url = self.url(&path)?;
         if let Some(branch) = branch {
             url.query_pairs_mut().append_pair("ref_name", branch);
         }
-        let found: Vec<CommitResponse> =
-            http::get_one(self.client(), url, &self.headers()?).await?;
-        Ok(found
-            .into_iter()
-            .map(|item| Commit {
-                sha: item.id,
-                title: item.title,
-                author: item.author_name,
-                committed_at: item.committed_date,
-                url: item.web_url,
-            })
-            .collect())
+        let found: Page<CommitResponse> =
+            http::get_page(self.client(), url, &self.headers()?, page).await?;
+        Ok(found.map(|item| Commit {
+            sha: item.id,
+            title: item.title,
+            author: item.author_name,
+            committed_at: item.committed_date,
+            url: item.web_url,
+        }))
     }
 
-    async fn branches(&self, repository: &RepositoryRef) -> Result<Vec<Branch>, ProviderError> {
-        let path = format!(
-            "api/v4/projects/{}/repository/branches?per_page=100",
-            repository.id()
-        );
-        let found: Vec<BranchResponse> =
-            http::get_all_pages(self.client(), self.url(&path)?, &self.headers()?).await?;
-        Ok(found.into_iter().map(branch).collect())
+    async fn branches(
+        &self,
+        repository: &RepositoryRef,
+        page: PageNumber,
+    ) -> Result<Page<Branch>, ProviderError> {
+        let path = format!("api/v4/projects/{}/repository/branches", repository.id());
+        let url = self.url(&path)?;
+        let found: Page<BranchResponse> =
+            http::get_page(self.client(), url, &self.headers()?, page).await?;
+        Ok(found.map(branch))
     }
 
-    async fn events(&self, repository: &RepositoryRef) -> Result<Vec<Event>, ProviderError> {
-        let path = format!("api/v4/projects/{}/events?per_page=50", repository.id());
-        let found: Vec<EventResponse> =
-            http::get_one(self.client(), self.url(&path)?, &self.headers()?).await?;
-        Ok(found.into_iter().map(event).collect())
+    async fn events(
+        &self,
+        repository: &RepositoryRef,
+        page: PageNumber,
+    ) -> Result<Page<Event>, ProviderError> {
+        let url = self.url(&format!("api/v4/projects/{}/events", repository.id()))?;
+        let found: Page<EventResponse> =
+            http::get_page(self.client(), url, &self.headers()?, page).await?;
+        Ok(found.map(event))
     }
 
     async fn commit(

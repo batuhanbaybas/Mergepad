@@ -6,7 +6,7 @@ import { errorMessage } from "@/shared/errors/commandError";
 import { RestoreHint } from "./RestoreHint";
 import {
   deleteBranch,
-  listBranches,
+  getBranch,
   type BranchInfo,
   type HistoryTarget,
 } from "./historyService";
@@ -17,23 +17,27 @@ interface Props {
   /** The revision that was merged. */
   head: string;
   service?: {
-    list: typeof listBranches;
+    get: typeof getBranch;
     remove: typeof deleteBranch;
   };
 }
 
-const provider = { list: listBranches, remove: deleteBranch };
+const provider = { get: getBranch, remove: deleteBranch };
 
 /** Offers to delete the branch that was just merged, when that is safe. */
 export function MergedBranch(props: Props) {
   const { repository, name, head, service = provider } = props;
-  const queryKey = ["history", repository.provider, repository.id, "branches"];
+  const { provider: kind, id } = repository;
+  const queryKey = ["history", kind, id, "branch", name];
   const client = useQueryClient();
-  const query = useQuery({ queryKey, queryFn: () => service.list(repository) });
+  const query = useQuery({
+    queryKey,
+    queryFn: () => service.get(repository, name),
+  });
   const [deleted, setDeleted] = useState<BranchInfo | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const branch = query.data?.find((entry) => entry.key === name)?.branch;
+  const branch = query.data;
 
   async function remove(target: BranchInfo) {
     setBusy(true);
@@ -41,7 +45,7 @@ export function MergedBranch(props: Props) {
     try {
       await service.remove(repository, target);
       setDeleted(target);
-      await client.invalidateQueries({ queryKey });
+      await client.invalidateQueries({ queryKey: ["history", kind, id] });
     } catch (failure) {
       setError(failure);
     }

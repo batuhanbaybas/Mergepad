@@ -24,6 +24,7 @@ pub enum CommandError {
     Rejected,
     ProtectedBranch,
     BranchMoved,
+    NotFound,
 }
 
 impl From<ProviderError> for CommandError {
@@ -46,6 +47,7 @@ impl From<ProviderError> for CommandError {
             ProviderError::Rejected => Self::Rejected,
             ProviderError::ProtectedBranch => Self::ProtectedBranch,
             ProviderError::BranchMoved => Self::BranchMoved,
+            ProviderError::NotFound => Self::NotFound,
         }
     }
 }

@@ -1,11 +1,13 @@
-//! IPC: `list_pull_requests { provider, repositoryId, fullName }`.
+//! IPC: `list_pull_requests { provider, repositoryId, fullName, page }`.
 use serde::Serialize;
 use tauri::State;
 
 use super::auth::AuthState;
 use super::error::CommandError;
+use super::page_dto::PageDto;
 use super::provider::ProviderDto;
 use super::session::provider_config;
+use crate::domain::page::PageNumber;
 use crate::domain::pull_request::{PullRequest, PullRequestProvider, RepositoryRef};
 use crate::domain::repository::ProviderKind;
 use crate::infrastructure::{github::GitHub, gitlab::GitLab};
@@ -45,14 +47,16 @@ pub async fn list_pull_requests(
     provider: ProviderDto,
     repository_id: String,
     full_name: String,
+    page: u32,
     state: State<'_, AuthState>,
-) -> Result<Vec<PullRequestDto>, CommandError> {
+) -> Result<PageDto<PullRequestDto>, CommandError> {
     let repository = RepositoryRef::new(&repository_id, &full_name)?;
+    let page = PageNumber::new(page)?;
     let kind = ProviderKind::from(provider);
     let config = provider_config(kind, &state).await?;
     let found = match kind {
-        ProviderKind::GitHub => GitHub::new(config)?.list_open(&repository).await?,
-        ProviderKind::GitLab => GitLab::new(config)?.list_open(&repository).await?,
+        ProviderKind::GitHub => GitHub::new(config)?.list_open(&repository, page).await?,
+        ProviderKind::GitLab => GitLab::new(config)?.list_open(&repository, page).await?,
     };
-    Ok(found.into_iter().map(PullRequestDto::from).collect())
+    Ok(PageDto::from_page(found))
 }

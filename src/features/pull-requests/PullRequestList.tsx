@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/atoms/button";
 import { Card } from "@/components/ui/atoms/card";
 import { Skeleton } from "@/components/ui/atoms/skeleton";
 import { errorMessage } from "@/shared/errors/commandError";
+import { Pager } from "@/shared/pagination/Pager";
 import { PullRequestRow } from "./PullRequestRow";
 import { listPullRequests } from "./pullRequestService";
 import type { RepositoryTarget } from "./types";
@@ -12,13 +13,16 @@ interface Props {
   repository: RepositoryTarget;
   onOpen: (number: number) => void;
   load?: typeof listPullRequests;
+  page: number;
+  onPage: (page: number) => void;
 }
 
 export function PullRequestList(props: Props) {
-  const { repository, onOpen, load = listPullRequests } = props;
+  const { repository, onOpen, page, onPage } = props;
+  const { load = listPullRequests } = props;
   const query = useQuery({
-    queryKey: ["pullRequests", repository.provider, repository.id],
-    queryFn: () => load(repository),
+    queryKey: ["pullRequests", repository.provider, repository.id, "list", page],
+    queryFn: () => load(repository, page),
   });
   const noun = repository.provider === "github" ? "pull" : "merge";
 
@@ -28,7 +32,7 @@ export function PullRequestList(props: Props) {
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between text-sm text-muted-foreground">
         <span>
-          {query.data && `${query.data.length} open ${noun} requests`}
+          Open {noun} requests
           {query.dataUpdatedAt > 0 &&
             ` · ${new Date(query.dataUpdatedAt).toLocaleTimeString()}`}
         </span>
@@ -48,15 +52,15 @@ export function PullRequestList(props: Props) {
           {errorMessage(query.error)}
         </Card>
       )}
-      {query.data?.length === 0 && (
+      {query.data?.items.length === 0 && (
         <Card className="items-center text-sm text-muted-foreground">
           No open {noun} requests.
         </Card>
       )}
-      {query.data && query.data.length > 0 && (
+      {query.data && query.data.items.length > 0 && (
         <Card className="overflow-hidden py-0">
           <ul className="divide-y">
-            {query.data.map((pullRequest) => (
+            {query.data.items.map((pullRequest) => (
               <PullRequestRow
                 key={pullRequest.number}
                 pullRequest={pullRequest}
@@ -67,6 +71,11 @@ export function PullRequestList(props: Props) {
           </ul>
         </Card>
       )}
+      <Pager
+        page={page}
+        hasNext={query.data?.hasNext ?? false}
+        onPage={onPage}
+      />
     </div>
   );
 }

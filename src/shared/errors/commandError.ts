@@ -17,6 +17,7 @@ const commandErrorSchema = z.object({
     "rejected",
     "protectedBranch",
     "branchMoved",
+    "notFound",
     "desktopRequired",
   ]),
   variable: z.string().optional(),
@@ -44,7 +45,7 @@ export function errorMessage(error: unknown): string {
     case "codeExpired":
       return "The code expired. Start again.";
     case "storage":
-      return "Could not access the system keychain.";
+      return "Could not access the system keychain or the app's local data.";
     case "unauthorized":
       return "Your session was rejected. Sign out and sign in again.";
     case "forbidden":
@@ -65,6 +66,8 @@ export function errorMessage(error: unknown): string {
       return "This branch is protected and cannot be deleted.";
     case "branchMoved":
       return "The branch has new commits. Refresh the list and check again.";
+    case "notFound":
+      return "Not found. It may have been removed.";
     case "desktopRequired":
       return "This is available only in the desktop app.";
   }

@@ -3,12 +3,22 @@ mod commands;
 mod domain;
 mod infrastructure;
 
+use tauri::Manager;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     infrastructure::config::load_env_file();
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_notification::init())
         .manage(commands::auth::AuthState::default())
+        .setup(|app| {
+            let folder = app.path().app_data_dir()?;
+            let inbox = commands::inbox_state::InboxState::new(folder.join("inbox.json"));
+            app.manage(inbox);
+            commands::inbox_sync::start(app.handle().clone());
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             commands::auth::auth_status,
             commands::auth::start_sign_in,
@@ -24,10 +34,15 @@ pub fn run() {
             commands::review::add_comment,
             commands::review::submit_review,
             commands::branches::delete_branch,
+            commands::inbox::get_inbox,
+            commands::inbox::set_watch,
+            commands::inbox::mark_read,
+            commands::inbox::check_now,
             commands::merge::merge_pull_request,
             commands::merge_status::get_merge_status,
             commands::merge::close_pull_request,
             commands::history::list_commits,
+            commands::history::get_branch,
             commands::history::get_commit,
             commands::history::list_branches,
             commands::history::list_events

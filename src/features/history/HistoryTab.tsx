@@ -16,21 +16,22 @@ interface Props {
   branch?: string;
   onClearBranch: () => void;
   onSelect: (to: Destination) => void;
+  page: number;
+  onPage: (page: number) => void;
 }
 
 export function HistoryTab(props: Props) {
   const { kind, repository, branch, onClearBranch, onSelect } = props;
+  const { page, onPage } = props;
   const key = ["history", repository.provider, repository.id, kind];
   const sources = {
     commits: {
-      note: branch
-        ? "Latest 50 commits"
-        : "Latest 50 commits on the default branch",
-      load: () => listCommits(repository, branch),
+      note: branch ? "Newest first" : "Newest first, on the default branch",
+      load: (page: number) => listCommits(repository, page, branch),
     },
     events: {
-      note: "Latest 50 events. The provider may report them with a delay",
-      load: () => listEvents(repository),
+      note: "The provider may report events with a delay",
+      load: (page: number) => listEvents(repository, page),
     },
   };
 
@@ -53,12 +54,16 @@ export function HistoryTab(props: Props) {
         <BranchList
           queryKey={key}
           repository={repository}
+          page={page}
+          onPage={onPage}
           onOpen={(name) => onSelect({ type: "branch", name })}
         />
       ) : (
         <HistoryList
           queryKey={kind === "commits" ? [...key, branch ?? ""] : key}
           {...sources[kind]}
+          page={page}
+          onPage={onPage}
           onSelect={onSelect}
         />
       )}

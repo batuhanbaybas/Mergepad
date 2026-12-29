@@ -1,10 +1,13 @@
+pub mod activity;
 pub mod auth;
 pub mod branch;
 pub mod error;
 pub mod history;
+pub mod inbox;
 pub mod line_comment;
 pub mod merge;
 pub mod merge_status;
+pub mod page;
 pub mod provider;
 pub mod pull_request;
 pub mod pull_request_detail;

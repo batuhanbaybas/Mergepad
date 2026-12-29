@@ -2,10 +2,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Page } from "@/shared/pagination/page";
 import { HistoryList } from "./HistoryList";
 import type { HistoryEntry } from "./historyService";
 
-function show(load: () => Promise<HistoryEntry[]>, onSelect = vi.fn()) {
+function show(load: () => Promise<Page<HistoryEntry>>, onSelect = vi.fn()) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -15,6 +16,8 @@ function show(load: () => Promise<HistoryEntry[]>, onSelect = vi.fn()) {
         queryKey={["test"]}
         note="Commits"
         load={load}
+        page={1}
+        onPage={vi.fn()}
         onSelect={onSelect}
       />
     </QueryClientProvider>,
@@ -28,7 +31,10 @@ describe("HistoryList", () => {
   it("opens an entry inside the app", async () => {
     const to = { type: "commit", sha: "abc1234" } as const;
     const onSelect = show(() =>
-      Promise.resolve([{ key: "1", title: "Fix bug", detail: "kim", to }]),
+      Promise.resolve({
+        items: [{ key: "1", title: "Fix bug", detail: "kim", to }],
+        hasNext: false,
+      }),
     );
     fireEvent.click(await screen.findByRole("button", { name: /Fix bug/ }));
     expect(onSelect).toHaveBeenCalledWith(to);

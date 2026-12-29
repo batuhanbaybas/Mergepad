@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PullRequestList } from "./PullRequestList";
 import type { PullRequest } from "./types";
 
@@ -17,7 +17,13 @@ const pullRequest: PullRequest = {
   reviewers: [],
 };
 
-function show(load: () => Promise<PullRequest[]>) {
+const paged = (items: PullRequest[], hasNext = false) => () =>
+  Promise.resolve({ items, hasNext });
+
+function show(
+  load: () => Promise<{ items: PullRequest[]; hasNext: boolean }>,
+  onPage = vi.fn(),
+) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -26,6 +32,8 @@ function show(load: () => Promise<PullRequest[]>) {
       <PullRequestList
         repository={{ provider: "github", id: "1", fullName: "acme/api" }}
         load={load}
+        page={1}
+        onPage={onPage}
         onOpen={() => {}}
       />
     </QueryClientProvider>,
@@ -36,14 +44,21 @@ afterEach(cleanup);
 
 describe("PullRequestList", () => {
   it("lists open pull requests", async () => {
-    show(() => Promise.resolve([pullRequest]));
+    show(paged([pullRequest]));
     expect(await screen.findByText("Fix login")).toBeTruthy();
     expect(screen.getByText("Draft")).toBeTruthy();
   });
 
   it("shows the empty state", async () => {
-    show(() => Promise.resolve([]));
+    show(paged([]));
     expect(await screen.findByText("No open pull requests.")).toBeTruthy();
+  });
+
+  it("moves to the next page", async () => {
+    const onPage = vi.fn();
+    show(paged([pullRequest], true), onPage);
+    fireEvent.click(await screen.findByRole("button", { name: "Next" }));
+    expect(onPage).toHaveBeenCalledWith(2);
   });
 
   it("explains failures", async () => {

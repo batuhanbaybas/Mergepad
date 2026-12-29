@@ -4,6 +4,7 @@ use super::github::GitHub;
 use super::http;
 use crate::domain::error::ProviderError;
 use crate::domain::line_comment::DiffRefs;
+use crate::domain::page::{Page, PageNumber};
 use crate::domain::pull_request::{PullRequest, PullRequestProvider, RepositoryRef};
 
 #[derive(Deserialize)]
@@ -78,15 +79,13 @@ impl PullRequestProvider for GitHub {
     async fn list_open(
         &self,
         repository: &RepositoryRef,
-    ) -> Result<Vec<PullRequest>, ProviderError> {
-        let path = format!(
-            "repos/{}/pulls?state=open&per_page=100",
-            repository.full_name()
-        );
+        page: PageNumber,
+    ) -> Result<Page<PullRequest>, ProviderError> {
+        let path = format!("repos/{}/pulls?state=open", repository.full_name());
         let url = self.url(&path)?;
-        let found: Vec<PullResponse> =
-            http::get_all_pages(self.client(), url, &self.headers()?).await?;
-        Ok(found.into_iter().map(PullRequest::from).collect())
+        let found: Page<PullResponse> =
+            http::get_page(self.client(), url, &self.headers()?, page).await?;
+        Ok(found.map(PullRequest::from))
     }
 }
 
@@ -119,8 +118,36 @@ mod tests {
         .unwrap();
 
         let repository = RepositoryRef::new("1", "acme/api").unwrap();
-        let found = adapter.list_open(&repository).await.unwrap();
+        let first = PageNumber::new(1).unwrap();
+        let found = adapter.list_open(&repository, first).await.unwrap().items;
         assert_eq!(found[0].author, "ghost");
         assert_eq!(found[0].reviewers, ["kim"]);
+    }
+
+    #[tokio::test]
+    async fn asks_for_one_page_and_reports_a_next_one() {
+        let server = MockServer::start().await;
+        let next = format!("<{}/repos/acme/api/pulls?page=3>; rel=\"next\"", server.uri());
+        Mock::given(path("/repos/acme/api/pulls"))
+            .and(query_param("page", "2"))
+            .and(query_param("per_page", "25"))
+            .respond_with(
+                ResponseTemplate::new(200)
+                    .insert_header("link", next.as_str())
+                    .set_body_json(json!([])),
+            )
+            .expect(1)
+            .mount(&server)
+            .await;
+        let adapter = GitHub::new(ProviderConfig {
+            base_url: Url::parse(&format!("{}/", server.uri())).unwrap(),
+            token: Token::new("test-token"),
+        })
+        .unwrap();
+
+        let repository = RepositoryRef::new("1", "acme/api").unwrap();
+        let second = PageNumber::new(2).unwrap();
+        let found = adapter.list_open(&repository, second).await.unwrap();
+        assert!(found.has_next);
     }
 }

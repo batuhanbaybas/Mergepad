@@ -3,6 +3,7 @@ use serde::Deserialize;
 use super::gitlab::GitLab;
 use super::http;
 use crate::domain::error::ProviderError;
+use crate::domain::page::{Page, PageNumber};
 use crate::domain::pull_request::{PullRequest, PullRequestProvider, RepositoryRef};
 
 #[derive(Deserialize)]
@@ -46,14 +47,15 @@ impl PullRequestProvider for GitLab {
     async fn list_open(
         &self,
         repository: &RepositoryRef,
-    ) -> Result<Vec<PullRequest>, ProviderError> {
+        page: PageNumber,
+    ) -> Result<Page<PullRequest>, ProviderError> {
         let path = format!(
-            "api/v4/projects/{}/merge_requests?state=opened&per_page=100",
+            "api/v4/projects/{}/merge_requests?state=opened",
             repository.id()
         );
         let url = self.url(&path)?;
-        let found: Vec<MergeRequestResponse> =
-            http::get_all_pages(self.client(), url, &self.headers()?).await?;
-        Ok(found.into_iter().map(PullRequest::from).collect())
+        let found: Page<MergeRequestResponse> =
+            http::get_page(self.client(), url, &self.headers()?, page).await?;
+        Ok(found.map(PullRequest::from))
     }
 }

@@ -17,6 +17,12 @@ export function PullRequestsPage() {
   // Kept in the URL so that "back" returns to the same section.
   const search = useSearch({ from: "/pull-requests" });
   const { tab = "pulls", branch, done, number, source, head } = search;
+  const page = search.page ?? 1;
+
+  // In the address, so that "back" returns to the same page.
+  function showPage(next: number) {
+    void navigate({ to: "/pull-requests", search: { ...search, page: next } });
+  }
 
   function select(to: Destination) {
     if (to.type === "pull") {
@@ -72,6 +78,8 @@ export function PullRequestsPage() {
       {tab === "pulls" ? (
         <PullRequestList
           repository={selected}
+          page={page}
+          onPage={showPage}
           onOpen={(number) => select({ type: "pull", number })}
         />
       ) : (
@@ -83,6 +91,8 @@ export function PullRequestsPage() {
             void navigate({ to: "/pull-requests", search: { tab: "commits" } })
           }
           onSelect={select}
+          page={page}
+          onPage={showPage}
         />
       )}
     </div>

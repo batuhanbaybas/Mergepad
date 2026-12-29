@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { runCommand } from "@/infrastructure/tauri/command";
 import { changedFileSchema } from "@/shared/diff/changedFile";
+import { pageSchema, type Page } from "@/shared/pagination/page";
 
 export interface HistoryTarget {
   provider: "github" | "gitlab";
@@ -79,32 +80,48 @@ function run(
 
 export async function listCommits(
   target: HistoryTarget,
+  page: number,
   branch?: string,
-): Promise<HistoryEntry[]> {
-  const response = await run("list_commits", target, { branch });
-  return commitSchema
-    .array()
-    .parse(response)
-    .map((commit) => ({
+): Promise<Page<HistoryEntry>> {
+  const response = await run("list_commits", target, { branch, page });
+  const { items, hasNext } = pageSchema(commitSchema).parse(response);
+  return {
+    hasNext,
+    items: items.map((commit) => ({
       key: commit.sha,
       title: commit.title,
       detail: `${commit.author} · ${when(commit.committedAt)}`,
       badge: commit.sha.slice(0, 7),
       to: { type: "commit", sha: commit.sha },
-    }));
+    })),
+  };
 }
 
 export async function listBranches(
   target: HistoryTarget,
-): Promise<HistoryEntry[]> {
-  const response = await run("list_branches", target);
-  // The default branch first, then the protected ones.
+  page: number,
+): Promise<Page<HistoryEntry>> {
+  const response = await run("list_branches", target, { page });
+  const { items, hasNext } = pageSchema(branchSchema).parse(response);
+  // On each page: the default branch first, then the protected ones.
   const rank = (b: BranchInfo) => (b.isDefault ? 0 : b.isProtected ? 1 : 2);
-  return branchSchema
-    .array()
-    .parse(response)
-    .sort((a, b) => rank(a) - rank(b))
-    .map((branch) => ({ key: branch.name, title: branch.name, detail: "", branch }));
+  return {
+    hasNext,
+    items: items
+      .sort((a, b) => rank(a) - rank(b))
+      .map((branch) => ({
+        key: branch.name,
+        title: branch.name,
+        detail: "",
+        branch,
+      })),
+  };
+}
+
+/** `null` when it does not exist. */
+export async function getBranch(target: HistoryTarget, name: string) {
+  const response = await run("get_branch", target, { name });
+  return branchSchema.nullable().parse(response);
 }
 
 /** The app refuses protected, default and since-changed branches. */
@@ -114,12 +131,13 @@ export async function deleteBranch(target: HistoryTarget, branch: BranchInfo) {
 
 export async function listEvents(
   target: HistoryTarget,
-): Promise<HistoryEntry[]> {
-  const response = await run("list_events", target);
-  return eventSchema
-    .array()
-    .parse(response)
-    .map((event) => ({
+  page: number,
+): Promise<Page<HistoryEntry>> {
+  const response = await run("list_events", target, { page });
+  const { items, hasNext } = pageSchema(eventSchema).parse(response);
+  return {
+    hasNext,
+    items: items.map((event) => ({
       key: event.id,
       title: `${event.actor} ${event.summary}`,
       detail: when(event.createdAt),
@@ -130,7 +148,8 @@ export async function listEvents(
           : event.branch !== null
             ? { type: "branch", name: event.branch }
             : undefined,
-    }));
+    })),
+  };
 }
 
 export async function getCommit(target: HistoryTarget, sha: string) {

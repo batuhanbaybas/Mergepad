@@ -15,9 +15,11 @@ interface Props {
   queryKey: readonly string[];
   repository: HistoryTarget;
   onOpen: (name: string) => void;
+  page: number;
+  onPage: (page: number) => void;
 }
 
-export function BranchList({ queryKey, repository, onOpen }: Props) {
+export function BranchList({ queryKey, repository, onOpen, page, onPage }: Props) {
   const client = useQueryClient();
   const [deleted, setDeleted] = useState<BranchInfo | null>(null);
 
@@ -36,8 +38,10 @@ export function BranchList({ queryKey, repository, onOpen }: Props) {
       )}
       <HistoryList
         queryKey={queryKey}
-        note="All branches · protected and default ones cannot be deleted"
-        load={() => listBranches(repository)}
+        note="Protected and default branches cannot be deleted"
+        load={(page) => listBranches(repository, page)}
+        page={page}
+        onPage={onPage}
         onSelect={() => {}}
         renderRow={({ branch }) =>
           branch && (
