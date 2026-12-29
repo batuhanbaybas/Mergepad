@@ -9,6 +9,7 @@ use crate::domain::pull_request::{PullRequest, PullRequestProvider, RepositoryRe
 #[derive(Deserialize)]
 pub(super) struct User {
     login: String,
+    avatar_url: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -33,6 +34,10 @@ pub(super) struct PullResponse {
     base: Branch,
     #[serde(default)]
     requested_reviewers: Vec<User>,
+}
+
+pub(super) fn avatar(user: Option<&User>) -> Option<String> {
+    user.and_then(|user| user.avatar_url.clone())
 }
 
 pub(super) fn login(user: Option<User>) -> String {

@@ -4,8 +4,8 @@ A desktop app for following GitHub pull requests and GitLab merge requests, so
 that review requests do not get missed. Built with Tauri 2, Rust, React and
 TypeScript.
 
-> Early development. The only thing Mergepad writes is a line comment, and only
-> when you press the post button. It never approves or merges anything.
+> Early development. Mergepad publishes comments, replies and review verdicts,
+> and only when you press the button for it. It never merges anything.
 
 ## Features
 
@@ -18,10 +18,14 @@ TypeScript.
   side by side, changed words highlighted, `J`/`K` to move between files
 - Comment on lines of a pull request or commit diff; comments appear on
   GitHub or GitLab
+- Reply to comments, resolve conversations, approve or request changes
+  (GitLab has no "request changes" here)
+- See which files have comments, list them all, and step through them with
+  `N`/`P`
 - See recent commits with their diffs, branches and repository activity, all
   inside the app
 
-Not there yet: notifications, background sync, review verdicts (approve, request changes).
+Not there yet: notifications, background sync, editing or deleting comments, merging.
 
 ## Requirements
 
@@ -70,8 +74,8 @@ app.
 
 - Tokens are stored in the OS credential store (Keychain on macOS) and are only
   handled by the Rust side.
-- GitHub requires the `repo` scope to list private repositories. Mergepad writes only the line
-  comments you post. GitLab needs the `api` scope for the same reason.
+- GitHub requires the `repo` scope to list private repositories. Mergepad writes only what
+  you submit. GitLab needs the `api` scope for the same reason.
 - Pull request content is treated as untrusted: raw HTML is not rendered and
   remote images are not loaded automatically.
 

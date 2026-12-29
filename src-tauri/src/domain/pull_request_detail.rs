@@ -32,6 +32,7 @@ pub enum Verdict {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Comment {
     pub author: String,
+    pub avatar_url: Option<String>,
     pub body: String,
     pub created_at: String,
     /// Set for comments on the diff.

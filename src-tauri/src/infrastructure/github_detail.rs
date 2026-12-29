@@ -1,7 +1,7 @@
 use serde::Deserialize;
 
 use super::github::GitHub;
-use super::github_pulls::{PullResponse, User, login};
+use super::github_pulls::{PullResponse, User, avatar, login};
 use super::http;
 use crate::domain::error::ProviderError;
 use crate::domain::pull_request::RepositoryRef;
@@ -64,6 +64,7 @@ fn comment(item: CommentResponse) -> Option<Comment> {
     };
     let body = item.body.unwrap_or_default();
     (verdict.is_some() || !body.is_empty()).then(|| Comment {
+        avatar_url: avatar(item.user.as_ref()),
         author: login(item.user),
         body,
         created_at: item.created_at.or(item.submitted_at).unwrap_or_default(),

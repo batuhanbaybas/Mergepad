@@ -32,14 +32,11 @@ struct CommitResponse {
 
 #[derive(Deserialize)]
 struct CommitDetailResponse {
-    commit: CommitMessage,
+    commit: CommitBody,
+    /// `null` when the email matches no account.
+    author: Option<User>,
     #[serde(default)]
     files: Vec<FileResponse>,
-}
-
-#[derive(Deserialize)]
-struct CommitMessage {
-    message: String,
 }
 
 #[derive(Deserialize)]
@@ -112,6 +109,11 @@ impl HistoryProvider for GitHub {
         let found: CommitDetailResponse =
             http::get_one(self.client(), self.url(&path)?, &self.headers()?).await?;
         Ok(CommitDetail {
+            author: match found.author {
+                Some(user) => login(Some(user)),
+                None => found.commit.author.name,
+            },
+            committed_at: found.commit.author.date,
             message: found.commit.message,
             files: found.files.into_iter().map(file).collect(),
         })

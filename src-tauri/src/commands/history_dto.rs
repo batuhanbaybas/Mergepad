@@ -35,6 +35,9 @@ pub struct EventDto {
 #[derive(Serialize)]
 pub struct CommitDetailDto {
     message: String,
+    author: String,
+    #[serde(rename = "committedAt")]
+    committed_at: String,
     files: Vec<FileDto>,
 }
 
@@ -42,6 +45,8 @@ impl From<CommitDetail> for CommitDetailDto {
     fn from(value: CommitDetail) -> Self {
         Self {
             message: value.message,
+            author: value.author,
+            committed_at: value.committed_at,
             files: value.files.into_iter().map(FileDto::from).collect(),
         }
     }

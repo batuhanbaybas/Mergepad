@@ -36,3 +36,35 @@ export async function addLineComment(
     body,
   });
 }
+
+export async function replyToThread(
+  { provider, id, fullName }: ReviewRepository,
+  number: number,
+  root: string,
+  body: string,
+) {
+  await runCommand("reply_to_thread", {
+    provider,
+    repositoryId: id,
+    fullName,
+    number,
+    root,
+    body,
+  });
+}
+
+export async function setThreadResolved(
+  { provider, id, fullName }: ReviewRepository,
+  number: number,
+  thread: string,
+  resolved: boolean,
+) {
+  await runCommand("set_thread_resolved", {
+    provider,
+    repositoryId: id,
+    fullName,
+    number,
+    thread,
+    resolved,
+  });
+}

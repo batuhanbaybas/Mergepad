@@ -1,15 +1,35 @@
-import { Markdown } from "@/shared/markdown/Markdown";
+import { useEffect, useRef } from "react";
+import { CommentBody } from "@/shared/comments/CommentBody";
+import { sameComment } from "./orderComments";
 import type { LineComment } from "./types";
+import type { Focus } from "./useCommentNav";
 
-export function LineCommentCard({ comment }: { comment: LineComment }) {
+interface Props {
+  comment: LineComment;
+  focus?: Focus | null;
+  reply?: boolean;
+}
+
+export function LineCommentCard({ comment, focus, reply }: Props) {
+  const ref = useRef<HTMLElement>(null);
+  const focused = sameComment(focus?.comment, comment);
+  useEffect(() => {
+    if (focused) ref.current?.scrollIntoView?.({ block: "center" });
+  }, [focus, focused]);
+
   return (
-    <article className="rounded-md border bg-card px-3 py-2 font-sans">
-      <p className="text-xs text-muted-foreground">
-        <span className="font-semibold text-foreground">{comment.author}</span>
-        {comment.createdAt &&
-          ` · ${new Date(comment.createdAt).toLocaleString()}`}
-      </p>
-      <Markdown text={comment.body} />
+    <article
+      ref={ref}
+      aria-current={focused}
+      className={`px-4 py-3 ${reply ? "border-t bg-background" : ""} aria-[current=true]:bg-accent aria-[current=true]:shadow-[inset_3px_0_0_var(--primary)]`}
+    >
+      <CommentBody
+        author={comment.author}
+        avatarUrl={comment.avatarUrl}
+        createdAt={comment.createdAt}
+        body={comment.body}
+        reply={reply}
+      />
     </article>
   );
 }

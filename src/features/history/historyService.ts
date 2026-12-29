@@ -16,6 +16,8 @@ const commitSchema = z.object({
 });
 const detailSchema = z.object({
   message: z.string(),
+  author: z.string(),
+  committedAt: z.string(),
   files: changedFileSchema.array(),
 });
 const branchSchema = z.object({ name: z.string(), isProtected: z.boolean() });

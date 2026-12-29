@@ -6,3 +6,4 @@ pub mod provider;
 pub mod pull_request;
 pub mod pull_request_detail;
 pub mod repository;
+pub mod review;

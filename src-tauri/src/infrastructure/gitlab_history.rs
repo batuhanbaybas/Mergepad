@@ -18,8 +18,10 @@ struct CommitResponse {
 }
 
 #[derive(Deserialize)]
-struct CommitMessage {
+struct CommitFull {
     message: String,
+    author_name: String,
+    committed_date: String,
 }
 
 #[derive(Deserialize)]
@@ -90,11 +92,13 @@ impl HistoryProvider for GitLab {
             id.as_str()
         );
         let headers = self.headers()?;
-        let found: CommitMessage = http::get_one(self.client(), self.url(&base)?, &headers).await?;
+        let found: CommitFull = http::get_one(self.client(), self.url(&base)?, &headers).await?;
         let url = self.url(&format!("{base}/diff?per_page=100"))?;
         let diffs: Vec<DiffResponse> = http::get_all_pages(self.client(), url, &headers).await?;
         Ok(CommitDetail {
             message: found.message,
+            author: found.author_name,
+            committed_at: found.committed_date,
             files: diffs.into_iter().map(file).collect(),
         })
     }

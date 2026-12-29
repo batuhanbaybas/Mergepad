@@ -1,18 +1,24 @@
+use std::collections::HashMap;
+
 use serde::Deserialize;
 use serde_json::json;
 
 use super::github::GitHub;
-use super::github_pulls::{User, login};
+use super::github_pulls::{User, avatar, login};
 use super::http;
+use super::http_write;
 use crate::domain::error::ProviderError;
 use crate::domain::line_comment::{
     CommentBody, CommentTarget, LineAnchor, LineComment, LineCommentProvider, Side,
 };
 use crate::domain::pull_request::RepositoryRef;
+use crate::domain::review::Thread;
 
 /// Shared by pull request and commit comments.
 #[derive(Deserialize)]
 struct CommentResponse {
+    id: Option<u64>,
+    in_reply_to_id: Option<u64>,
     user: Option<User>,
     body: String,
     created_at: String,
@@ -22,9 +28,18 @@ struct CommentResponse {
     position: Option<u64>,
 }
 
-fn comment(item: CommentResponse, is_commit: bool) -> Option<LineComment> {
+fn comment(
+    item: CommentResponse,
+    is_commit: bool,
+    threads: &HashMap<u64, Thread>,
+) -> Option<LineComment> {
+    let thread = item
+        .in_reply_to_id
+        .or(item.id)
+        .and_then(|root| threads.get(&root).cloned());
     let old = item.side.as_deref() == Some("LEFT");
     Some(LineComment {
+        avatar_url: avatar(item.user.as_ref()),
         author: login(item.user),
         body: item.body,
         created_at: item.created_at,
@@ -33,6 +48,7 @@ fn comment(item: CommentResponse, is_commit: bool) -> Option<LineComment> {
         // A commit comment's `line` is deprecated; its position is reliable.
         line: item.line.filter(|_| !is_commit),
         position: item.position.filter(|_| is_commit),
+        thread,
     })
 }
 
@@ -54,9 +70,15 @@ impl LineCommentProvider for GitHub {
         let found: Vec<CommentResponse> =
             http::get_all_pages(self.client(), url, &self.headers()?).await?;
         let is_commit = matches!(target, CommentTarget::Commit(_));
+        let threads = match target {
+            CommentTarget::PullRequest { number, .. } if !found.is_empty() => {
+                self.threads(repository, *number).await?
+            }
+            _ => HashMap::new(),
+        };
         Ok(found
             .into_iter()
-            .filter_map(|item| comment(item, is_commit))
+            .filter_map(|item| comment(item, is_commit, &threads))
             .collect())
     }
 
@@ -86,7 +108,7 @@ impl LineCommentProvider for GitHub {
             }),
         };
         let url = self.url(&route(repository, target))?;
-        http::post(self.client(), url, &self.headers()?, &payload).await
+        http_write::post(self.client(), url, &self.headers()?, &payload).await
     }
 }
 

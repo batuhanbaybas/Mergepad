@@ -14,16 +14,24 @@ const file = {
   patch: "@@ -1 +1,2 @@\n one\n+two",
 };
 
-function Harness({ add }: { add: LineReview["add"] }) {
+interface Extra {
+  comments?: LineReview["comments"];
+  reply?: LineReview["reply"];
+  setResolved?: LineReview["setResolved"];
+}
+
+function Harness({ add, ...extra }: { add: LineReview["add"] } & Extra) {
   const [drafts, setDrafts] = useState(new Map<string, string>());
   const review: LineReview = {
     destination: "GitHub",
-    comments: [],
+    comments: extra.comments ?? [],
     loadError: null,
     drafts,
     setDraft: (key, text) =>
       setDrafts(new Map(text === null ? [] : [[key, text]])),
     add,
+    reply: extra.reply ?? (() => Promise.resolve()),
+    setResolved: extra.setResolved ?? (() => Promise.resolve()),
   };
   return (
     <DiffTable file={file} patch={file.patch} mode="unified" wrap review={review} />
@@ -62,5 +70,62 @@ describe("line comments in a diff", () => {
       "permission",
     );
     expect(screen.getByRole<HTMLTextAreaElement>("textbox").value).toBe("Why?");
+  });
+
+  it("replies to and resolves a thread", async () => {
+    const thread = { id: "T1", root: "7", resolved: false };
+    const reply = vi.fn(() => Promise.resolve());
+    const setResolved = vi.fn(() => Promise.resolve());
+    const comment = {
+      author: "alex",
+      avatarUrl: null,
+      body: "Why?",
+      createdAt: "",
+      path: "a.ts",
+      side: "new" as const,
+      line: 2,
+      position: null,
+      thread,
+    };
+    render(
+      <Harness
+        add={vi.fn()}
+        comments={[comment]}
+        reply={reply}
+        setResolved={setResolved}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Write a reply" }));
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "Because" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Reply on GitHub" }));
+    expect(reply).toHaveBeenCalledWith(thread, "Because");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Resolve" }),
+    );
+    expect(setResolved).toHaveBeenCalledWith(thread, true);
+    await vi.waitFor(() => expect(screen.queryByRole("textbox")).toBeNull());
+  });
+
+  it("folds a conversation and opens it again", () => {
+    const comment = {
+      author: "alex",
+      avatarUrl: null,
+      body: "Why?",
+      createdAt: "",
+      path: "a.ts",
+      side: "new" as const,
+      line: 2,
+      position: null,
+      thread: null,
+    };
+    render(<Harness add={vi.fn()} comments={[comment]} />);
+    const header = screen.getByRole("button", { name: /Comment on line R2/ });
+    fireEvent.click(header);
+    expect(screen.queryByText("Write a reply")).toBeNull();
+    expect(header.textContent).toContain("1 comment");
+    fireEvent.click(header);
+    expect(screen.getByText("Write a reply")).toBeTruthy();
   });
 });

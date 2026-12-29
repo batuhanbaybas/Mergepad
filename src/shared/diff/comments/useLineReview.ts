@@ -1,7 +1,19 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { addLineComment, listLineComments } from "./commentService";
-import type { CommentTarget, LineReview, ReviewRepository } from "./types";
+import {
+  addLineComment,
+  listLineComments,
+  replyToThread,
+  setThreadResolved,
+} from "./commentService";
+import type {
+  CommentTarget,
+  LineComment,
+  LineReview,
+  ReviewRepository,
+} from "./types";
+
+const none: LineComment[] = [];
 
 export function useLineReview(
   repository: ReviewRepository,
@@ -26,21 +38,38 @@ export function useLineReview(
     });
   }
 
+  async function refresh() {
+    await client.invalidateQueries({ queryKey });
+    if (target.type === "pullRequest") {
+      // The conversation tab lists diff comments as well.
+      void client.invalidateQueries({
+        queryKey: ["pullRequests", provider, id, target.number],
+      });
+    }
+  }
+
+  function pullNumber() {
+    if (target.type !== "pullRequest") throw { kind: "rejected" };
+    return target.number;
+  }
+
   return {
     destination: provider === "github" ? "GitHub" : "GitLab",
-    comments: query.data ?? [],
+    comments: query.data ?? none,
     loadError: query.error,
     drafts,
     setDraft,
     add: async (anchor, body) => {
       await addLineComment(repository, target, anchor, body);
-      await client.invalidateQueries({ queryKey });
-      if (target.type === "pullRequest") {
-        // The conversation tab lists diff comments as well.
-        void client.invalidateQueries({
-          queryKey: ["pullRequests", provider, id, target.number],
-        });
-      }
+      await refresh();
+    },
+    reply: async (thread, body) => {
+      await replyToThread(repository, pullNumber(), thread.root, body);
+      await refresh();
+    },
+    setResolved: async (thread, resolved) => {
+      await setThreadResolved(repository, pullNumber(), thread.id, resolved);
+      await refresh();
     },
   };
 }

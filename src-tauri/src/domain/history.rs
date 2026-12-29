@@ -53,6 +53,8 @@ pub enum EventTarget {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CommitDetail {
     pub message: String,
+    pub author: String,
+    pub committed_at: String,
     pub files: Vec<ChangedFile>,
 }
 

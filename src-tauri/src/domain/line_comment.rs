@@ -3,6 +3,7 @@ use std::future::Future;
 use super::error::ProviderError;
 use super::history::CommitId;
 use super::pull_request::RepositoryRef;
+use super::review::Thread;
 
 /// The revisions a diff was made from; a comment is anchored to them.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -71,6 +72,7 @@ impl CommentBody {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LineComment {
     pub author: String,
+    pub avatar_url: Option<String>,
     pub body: String,
     pub created_at: String,
     pub path: String,
@@ -78,6 +80,8 @@ pub struct LineComment {
     pub line: Option<u64>,
     /// Some providers only report the position in the diff.
     pub position: Option<u64>,
+    /// Absent for commit comments, which are not threaded.
+    pub thread: Option<Thread>,
 }
 
 pub trait LineCommentProvider {

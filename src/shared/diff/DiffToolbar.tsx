@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   ChevronDown,
   ChevronUp,
@@ -17,6 +18,8 @@ interface Props {
   count: number;
   onStep: (step: 1 | -1) => void;
   settings: ViewSettings;
+  /** Comment navigation. */
+  children?: ReactNode;
 }
 
 const modes: { id: ViewMode; label: string; Icon: typeof Rows2 }[] = [
@@ -25,7 +28,7 @@ const modes: { id: ViewMode; label: string; Icon: typeof Rows2 }[] = [
 ];
 
 export function DiffToolbar(props: Props) {
-  const { file, position, count, onStep, settings } = props;
+  const { file, position, count, onStep, settings, children } = props;
   const { mode, wrap, showFiles, update } = settings;
   const icon = { type: "button", size: "icon-sm" } as const;
   const slash = file.path.lastIndexOf("/") + 1;
@@ -43,15 +46,19 @@ export function DiffToolbar(props: Props) {
         <span className="truncate text-muted-foreground">{file.path.slice(0, slash)}</span>
         <span className="truncate font-semibold">{file.path.slice(slash)}</span>
       </span>
-      <span className="text-xs text-muted-foreground tabular-nums">
-        {position} / {count}
-      </span>
-      <Button {...icon} variant="ghost" aria-label="Previous file" title="Previous file (K)" disabled={position <= 1} onClick={() => onStep(-1)}>
-        <ChevronUp />
-      </Button>
-      <Button {...icon} variant="ghost" aria-label="Next file" title="Next file (J)" disabled={position >= count} onClick={() => onStep(1)}>
-        <ChevronDown />
-      </Button>
+      {children}
+      {/* Redundant beside the file list, so it yields room on narrow windows. */}
+      <div className={`items-center gap-1 ${showFiles ? "hidden xl:flex" : "flex"}`}>
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {position} / {count}
+        </span>
+        <Button {...icon} variant="ghost" aria-label="Previous file" title="Previous file (K)" disabled={position <= 1} onClick={() => onStep(-1)}>
+          <ChevronUp />
+        </Button>
+        <Button {...icon} variant="ghost" aria-label="Next file" title="Next file (J)" disabled={position >= count} onClick={() => onStep(1)}>
+          <ChevronDown />
+        </Button>
+      </div>
       <Button {...icon} variant={wrap ? "secondary" : "ghost"} aria-label="Wrap lines" aria-pressed={wrap} title="Wrap lines" disabled={mode === "split"} onClick={() => update({ wrap: !wrap })}>
         <WrapText />
       </Button>

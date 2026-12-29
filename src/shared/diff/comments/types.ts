@@ -2,14 +2,24 @@ import { z } from "zod";
 
 export const lineCommentSchema = z.object({
   author: z.string(),
+  avatarUrl: z.string().nullable().default(null),
   body: z.string(),
   createdAt: z.string(),
   path: z.string(),
   side: z.enum(["old", "new"]),
   line: z.number().nullable(),
   position: z.number().nullable(),
+  thread: z
+    .object({
+      id: z.string(),
+      root: z.string(),
+      resolved: z.boolean().nullable(),
+    })
+    .nullable()
+    .default(null),
 });
 export type LineComment = z.infer<typeof lineCommentSchema>;
+export type Thread = NonNullable<LineComment["thread"]>;
 
 export interface LineAnchor {
   path: string;
@@ -45,4 +55,7 @@ export interface LineReview {
   drafts: ReadonlyMap<string, string>;
   setDraft: (key: string, text: string | null) => void;
   add: (anchor: LineAnchor, body: string) => Promise<void>;
+  /** Threads exist on pull requests only. */
+  reply: (thread: Thread, body: string) => Promise<void>;
+  setResolved: (thread: Thread, resolved: boolean) => Promise<void>;
 }

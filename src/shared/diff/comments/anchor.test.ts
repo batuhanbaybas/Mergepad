@@ -6,12 +6,14 @@ import type { LineComment } from "./types";
 const hunks = parsePatch("@@ -1,2 +1,2 @@\n same\n-old\n+new\n@@ -9 +9 @@\n last");
 const comment = (change: Partial<LineComment>): LineComment => ({
   author: "kim",
+  avatarUrl: null,
   body: "hm",
   createdAt: "",
   path: "a",
   side: "new",
   line: null,
   position: null,
+  thread: null,
   ...change,
 });
 

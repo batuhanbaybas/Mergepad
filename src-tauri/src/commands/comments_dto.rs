@@ -72,18 +72,28 @@ impl From<AnchorDto> for LineAnchor {
 #[serde(rename_all = "camelCase")]
 pub struct LineCommentDto {
     author: String,
+    avatar_url: Option<String>,
     body: String,
     created_at: String,
     path: String,
     side: &'static str,
     line: Option<u64>,
     position: Option<u64>,
+    thread: Option<ThreadDto>,
+}
+
+#[derive(Serialize)]
+pub struct ThreadDto {
+    id: String,
+    root: String,
+    resolved: Option<bool>,
 }
 
 impl From<LineComment> for LineCommentDto {
     fn from(comment: LineComment) -> Self {
         Self {
             author: comment.author,
+            avatar_url: comment.avatar_url,
             body: comment.body,
             created_at: comment.created_at,
             path: comment.path,
@@ -93,6 +103,11 @@ impl From<LineComment> for LineCommentDto {
             },
             line: comment.line,
             position: comment.position,
+            thread: comment.thread.map(|t| ThreadDto {
+                id: t.id,
+                root: t.root,
+                resolved: t.resolved,
+            }),
         }
     }
 }

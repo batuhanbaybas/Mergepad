@@ -1,36 +1,32 @@
 import { Badge } from "@/components/ui/atoms/badge";
 import { Card } from "@/components/ui/atoms/card";
-import { Markdown } from "@/shared/markdown/Markdown";
+import { CommentBody } from "@/shared/comments/CommentBody";
 import type { Comment } from "./types";
 
 const verdicts = {
   approved: "Approved",
-  changesRequested: "Changes requested",
-} as const;
+  changesRequested: "Requested changes",
+};
 
 export function CommentCard({ comment }: { comment: Comment }) {
+  const { author, avatarUrl, body, createdAt, path, line, verdict } = comment;
+
   return (
-    <Card className="gap-2 px-4 py-3">
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <strong className="text-foreground">{comment.author}</strong>
-        <span>{new Date(comment.createdAt).toLocaleString()}</span>
-        {comment.verdict && (
-          <Badge
-            variant={
-              comment.verdict === "approved" ? "secondary" : "destructive"
-            }
-          >
-            {verdicts[comment.verdict]}
-          </Badge>
+    <Card className="shrink-0 gap-0 px-3 py-3">
+      <CommentBody
+        author={author}
+        avatarUrl={avatarUrl}
+        createdAt={createdAt}
+        body={body}
+      >
+        {verdict && <Badge variant="secondary">{verdicts[verdict]}</Badge>}
+        {path && (
+          <span className="font-mono text-xs break-all text-muted-foreground">
+            {path}
+            {line !== null && `:${line}`}
+          </span>
         )}
-      </div>
-      {comment.path && (
-        <p className="font-mono text-xs break-all text-muted-foreground">
-          {comment.path}
-          {comment.line !== null && `:${comment.line}`}
-        </p>
-      )}
-      {comment.body && <Markdown text={comment.body} />}
+      </CommentBody>
     </Card>
   );
 }

@@ -8,6 +8,7 @@ use crate::domain::pull_request::{PullRequest, PullRequestProvider, RepositoryRe
 #[derive(Deserialize)]
 pub(super) struct User {
     pub(super) username: String,
+    pub(super) avatar_url: Option<String>,
 }
 
 #[derive(Deserialize)]

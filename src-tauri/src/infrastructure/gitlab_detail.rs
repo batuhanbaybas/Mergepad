@@ -80,6 +80,7 @@ fn comment(note: NoteResponse) -> Comment {
         .map_or((None, None), |p| (p.new_path, p.new_line.or(p.old_line)));
     Comment {
         author: note.author.username,
+        avatar_url: note.author.avatar_url,
         body: note.body,
         created_at: note.created_at,
         path,

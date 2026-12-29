@@ -4,7 +4,6 @@ use std::time::Duration;
 use reqwest::header::{HeaderMap, LINK, RETRY_AFTER};
 use reqwest::{Client, Response, StatusCode, Url, redirect};
 use serde::de::DeserializeOwned;
-use serde_json::Value;
 
 use crate::domain::error::ProviderError;
 
@@ -60,29 +59,6 @@ pub async fn get_one<T: DeserializeOwned>(
         .map_err(|_| ProviderError::InvalidResponse)
 }
 
-/// Sends once: repeating a write could publish it twice.
-pub async fn post(
-    client: &Client,
-    url: Url,
-    headers: &HeaderMap,
-    body: &Value,
-) -> Result<(), ProviderError> {
-    let response = client
-        .post(url)
-        .headers(headers.clone())
-        .json(body)
-        .send()
-        .await
-        .map_err(|_| ProviderError::Network)?;
-    match response.status() {
-        status if status.is_success() => Ok(()),
-        StatusCode::BAD_REQUEST | StatusCode::UNPROCESSABLE_ENTITY => Err(ProviderError::Rejected),
-        // Hidden or missing write access is reported as "not found".
-        StatusCode::NOT_FOUND => Err(ProviderError::Forbidden),
-        status => Err(classify(status, response.headers())),
-    }
-}
-
 /// Retries only transient failures (transport errors and 5xx).
 async fn get_with_retry(
     client: &Client,
@@ -110,7 +86,7 @@ async fn get_with_retry(
     }
 }
 
-fn classify(status: StatusCode, headers: &HeaderMap) -> ProviderError {
+pub(super) fn classify(status: StatusCode, headers: &HeaderMap) -> ProviderError {
     let number = |name: &str| headers.get(name)?.to_str().ok()?.parse::<u64>().ok();
     let retry_after_secs = number(RETRY_AFTER.as_str());
     // GitHub reports an exhausted quota as 403.

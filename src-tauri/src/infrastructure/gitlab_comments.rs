@@ -4,11 +4,13 @@ use serde_json::json;
 use super::gitlab::GitLab;
 use super::gitlab_pulls::User;
 use super::http;
+use super::http_write;
 use crate::domain::error::ProviderError;
 use crate::domain::line_comment::{
     CommentBody, CommentTarget, LineAnchor, LineComment, LineCommentProvider, Side,
 };
 use crate::domain::pull_request::RepositoryRef;
+use crate::domain::review::Thread;
 
 #[derive(Deserialize)]
 struct Position {
@@ -18,7 +20,17 @@ struct Position {
 }
 
 #[derive(Deserialize)]
+struct Discussion {
+    id: String,
+    notes: Vec<NoteResponse>,
+}
+
+#[derive(Deserialize)]
 struct NoteResponse {
+    #[serde(default)]
+    resolvable: bool,
+    #[serde(default)]
+    resolved: bool,
     author: User,
     body: String,
     created_at: String,
@@ -35,10 +47,16 @@ struct CommitNoteResponse {
     line_type: Option<String>,
 }
 
-fn note(item: NoteResponse) -> Option<LineComment> {
+fn note(discussion: &str, item: NoteResponse) -> Option<LineComment> {
+    let thread = Thread {
+        id: discussion.to_owned(),
+        root: discussion.to_owned(),
+        resolved: item.resolvable.then_some(item.resolved),
+    };
     let position = item.position?;
     Some(LineComment {
         author: item.author.username,
+        avatar_url: item.author.avatar_url,
         body: item.body,
         created_at: item.created_at,
         path: position.new_path?,
@@ -48,6 +66,7 @@ fn note(item: NoteResponse) -> Option<LineComment> {
         },
         line: position.new_line.or(position.old_line),
         position: None,
+        thread: Some(thread),
     })
 }
 
@@ -55,12 +74,14 @@ fn commit_note(item: CommitNoteResponse) -> Option<LineComment> {
     let old = item.line_type.as_deref() == Some("old");
     Some(LineComment {
         author: item.author.username,
+        avatar_url: item.author.avatar_url,
         body: item.note,
         created_at: item.created_at.unwrap_or_default(),
         path: item.path?,
         side: if old { Side::Old } else { Side::New },
         line: item.line,
         position: None,
+        thread: None,
     })
 }
 
@@ -80,10 +101,16 @@ impl LineCommentProvider for GitLab {
         let headers = self.headers()?;
         match target {
             CommentTarget::PullRequest { number, .. } => {
-                let path = format!("{project}/merge_requests/{number}/notes?sort=asc&per_page=100");
-                let found: Vec<NoteResponse> =
+                let path = format!("{project}/merge_requests/{number}/discussions?per_page=100");
+                let found: Vec<Discussion> =
                     http::get_all_pages(self.client(), self.url(&path)?, &headers).await?;
-                Ok(found.into_iter().filter_map(note).collect())
+                Ok(found
+                    .into_iter()
+                    .flat_map(|d| {
+                        let id = d.id;
+                        d.notes.into_iter().filter_map(move |n| note(&id, n))
+                    })
+                    .collect())
             }
             CommentTarget::Commit(id) => {
                 let path = format!(
@@ -138,6 +165,6 @@ impl LineCommentProvider for GitLab {
                 )
             }
         };
-        http::post(self.client(), self.url(&path)?, &self.headers()?, &payload).await
+        http_write::post(self.client(), self.url(&path)?, &self.headers()?, &payload).await
     }
 }

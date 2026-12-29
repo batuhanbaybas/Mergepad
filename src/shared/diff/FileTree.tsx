@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, MessageSquare } from "lucide-react";
 import type { ChangedFile } from "./changedFile";
 import type { TreeNode } from "./buildTree";
 
@@ -16,14 +16,41 @@ interface Props {
   selected: number;
   onSelect: (index: number) => void;
   depth?: number;
+  /** Comments per file path. */
+  counts: ReadonlyMap<string, number>;
 }
 
 const row =
   "flex w-full items-center gap-1.5 py-1 pr-2 text-left font-mono text-xs hover:bg-accent";
 const indent = (depth: number) => ({ paddingLeft: `${depth * 0.75 + 0.5}rem` });
 
+function countUnder(
+  node: TreeNode,
+  files: ChangedFile[],
+  counts: ReadonlyMap<string, number>,
+): number {
+  if (node.type === "file") return counts.get(files[node.index].path) ?? 0;
+  return node.children.reduce(
+    (sum, child) => sum + countUnder(child, files, counts),
+    0,
+  );
+}
+
+function CommentBadge({ count }: { count: number }) {
+  if (count === 0) return null;
+  return (
+    <span
+      className="ml-auto flex shrink-0 items-center gap-0.5 rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground"
+      aria-label={`${count} comments`}
+    >
+      <MessageSquare className="size-2.5" />
+      {count}
+    </span>
+  );
+}
+
 export function FileTree(props: Props) {
-  const { nodes, files, selected, onSelect, depth = 0 } = props;
+  const { nodes, files, selected, onSelect, counts, depth = 0 } = props;
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
 
   function toggle(path: string) {
@@ -50,6 +77,8 @@ export function FileTree(props: Props) {
               >
                 <Chevron className="size-3.5 shrink-0" />
                 <span className="truncate">{node.name}</span>
+                {/* A closed folder must not hide that it has comments. */}
+                {!open && <CommentBadge count={countUnder(node, files, counts)} />}
               </button>
               {open && <FileTree {...props} nodes={node.children} depth={depth + 1} />}
             </li>
@@ -71,6 +100,7 @@ export function FileTree(props: Props) {
                 {mark.letter}
               </span>
               <span className="min-w-0 flex-1 truncate">{node.name}</span>
+              <CommentBadge count={counts.get(file.path) ?? 0} />
               <span className="shrink-0 text-[10px]">
                 <span className="text-green-600 dark:text-green-400">+{file.additions}</span>{" "}
                 <span className="text-destructive">−{file.deletions}</span>

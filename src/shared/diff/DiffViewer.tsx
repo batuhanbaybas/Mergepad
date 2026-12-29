@@ -1,8 +1,12 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Card } from "@/components/ui/atoms/card";
 import { errorMessage } from "@/shared/errors/commandError";
 import type { ChangedFile } from "./changedFile";
-import type { LineReview } from "./comments/types";
+import { CommentThread, groupThreads } from "./comments/CommentThread";
+import { CommentNav } from "./comments/CommentNav";
+import { countByPath, orderComments } from "./comments/orderComments";
+import type { LineComment, LineReview } from "./comments/types";
+import { useCommentNav } from "./comments/useCommentNav";
 import { DiffTable } from "./DiffTable";
 import { DiffToolbar } from "./DiffToolbar";
 import { FilePanel } from "./FilePanel";
@@ -10,12 +14,16 @@ import { buildTree, treeOrder } from "./buildTree";
 import { useFileKeys } from "./useFileKeys";
 import { useViewSettings } from "./useViewSettings";
 
+const none: LineComment[] = [];
+
 /** A read-only, editor-like view of changed files. */
 export function DiffViewer(props: {
   files: ChangedFile[];
   review?: LineReview;
+  /** Raise it to jump to the first comment. */
+  showComments?: number;
 }) {
-  const { files, review } = props;
+  const { files, review, showComments = 0 } = props;
   const settings = useViewSettings();
   const [filter, setFilter] = useState("");
   const order = useMemo(() => treeOrder(buildTree(files)), [files]);
@@ -29,6 +37,21 @@ export function DiffViewer(props: {
     [order],
   );
   useFileKeys(step);
+
+  const comments = review?.comments;
+  const placed = useMemo(
+    () => orderComments(files, order, comments ?? none),
+    [files, order, comments],
+  );
+  const counts = useMemo(() => countByPath(comments ?? none), [comments]);
+  const nav = useCommentNav(placed, setSelected);
+  // Each request is served once, however often the comments reload.
+  const served = useRef(0);
+  useEffect(() => {
+    if (showComments === served.current) return;
+    served.current = showComments;
+    nav.jump(0);
+  }, [showComments, nav]);
 
   const file = files[selected] ?? files[0];
   if (!file) return null;
@@ -51,6 +74,10 @@ export function DiffViewer(props: {
           files={files}
           selected={selected}
           onSelect={setSelected}
+          counts={counts}
+          comments={placed}
+          currentComment={nav.current}
+          onJump={nav.jump}
           filter={filter}
           onFilter={setFilter}
           className={
@@ -67,7 +94,13 @@ export function DiffViewer(props: {
           count={files.length}
           onStep={step}
           settings={settings}
-        />
+        >
+          <CommentNav
+            total={placed.filter((item) => item.fileIndex !== undefined).length}
+            current={nav.current}
+            onJump={nav.jump}
+          />
+        </DiffToolbar>
         {review?.loadError != null && (
           <p role="alert" className="border-b px-3 py-1.5 text-xs text-destructive">
             Comments could not be loaded. {errorMessage(review.loadError)}
@@ -79,14 +112,28 @@ export function DiffViewer(props: {
             <DiffTable
               file={file}
               review={review}
+              focus={nav.focus}
               patch={file.patch}
               mode={settings.mode}
               wrap={settings.wrap}
             />
           ) : (
-            <p className="p-3 text-xs text-muted-foreground">
-              No preview: the file is binary or too large.
-            </p>
+            <div className="flex max-w-3xl flex-col gap-2 p-3">
+              <p className="text-xs text-muted-foreground">
+                No preview: the file is binary or too large.
+              </p>
+              {review &&
+                groupThreads(
+                  review.comments.filter((c) => c.path === file.path),
+                ).map((group, index) => (
+                  <CommentThread
+                    key={group[0].thread?.root ?? index}
+                    comments={group}
+                    review={review}
+                    focus={nav.focus}
+                  />
+                ))}
+            </div>
           )}
         </div>
       </div>

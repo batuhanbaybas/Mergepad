@@ -58,7 +58,7 @@ export function errorMessage(error: unknown): string {
     case "invalidResponse":
       return "The server sent an unexpected response.";
     case "rejected":
-      return "The comment was not accepted. Reload the page and try again.";
+      return "The provider did not accept this. Reload the page and try again.";
     case "desktopRequired":
       return "This is available only in the desktop app.";
   }

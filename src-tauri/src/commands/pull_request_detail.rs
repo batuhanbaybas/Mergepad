@@ -30,6 +30,7 @@ pub struct FileDto {
 #[serde(rename_all = "camelCase")]
 pub struct CommentDto {
     author: String,
+    avatar_url: Option<String>,
     body: String,
     created_at: String,
     path: Option<String>,
@@ -69,6 +70,7 @@ impl From<Comment> for CommentDto {
     fn from(comment: Comment) -> Self {
         Self {
             author: comment.author,
+            avatar_url: comment.avatar_url,
             body: comment.body,
             created_at: comment.created_at,
             path: comment.path,

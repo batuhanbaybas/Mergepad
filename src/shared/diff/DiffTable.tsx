@@ -2,9 +2,10 @@ import { Fragment, useMemo } from "react";
 import type { ChangedFile } from "./changedFile";
 import { CodeCell, LineNumber } from "./CodeCells";
 import { unplaced } from "./comments/anchor";
-import { LineCommentCard } from "./comments/CommentCard";
+import { CommentThread, groupThreads } from "./comments/CommentThread";
 import { draftKey, LineThread } from "./comments/LineThread";
 import type { LineReview } from "./comments/types";
+import type { Focus } from "./comments/useCommentNav";
 import { highlightHunk, languageOf } from "./highlight";
 import { parsePatch, splitRows, type DiffLine } from "./parsePatch";
 import { changedWords } from "./wordDiff";
@@ -18,9 +19,10 @@ interface Props {
   /** Unified only; side by side always wraps. */
   wrap: boolean;
   review?: LineReview;
+  focus?: Focus | null;
 }
 
-export function DiffTable({ file, patch, mode, wrap, review }: Props) {
+export function DiffTable({ file, patch, mode, wrap, review, focus }: Props) {
   const hunks = useMemo(() => {
     const language = languageOf(file.path);
     return parsePatch(patch).map((hunk) => ({
@@ -43,7 +45,13 @@ export function DiffTable({ file, patch, mode, wrap, review }: Props) {
     });
   const thread = (...lines: (DiffLine | undefined)[]) =>
     review && (
-      <LineThread file={file} lines={lines} review={review} columns={columns} />
+      <LineThread
+        file={file}
+        lines={lines}
+        review={review}
+        columns={columns}
+        focus={focus}
+      />
     );
 
   return (
@@ -57,16 +65,21 @@ export function DiffTable({ file, patch, mode, wrap, review }: Props) {
         {split && <col className="w-12" />}
         <col />
       </colgroup>
-      {elsewhere.length > 0 && (
+      {review && elsewhere.length > 0 && (
         <tbody>
           <tr>
-            <td colSpan={columns} className="border-b bg-muted/30 p-3">
+            <td colSpan={columns} className="border-b p-3">
               <div className="flex max-w-3xl flex-col gap-2 font-sans">
                 <p className="text-muted-foreground">
                   Comments on lines that are not in this diff
                 </p>
-                {elsewhere.map((item, index) => (
-                  <LineCommentCard key={index} comment={item} />
+                {groupThreads(elsewhere).map((group, index) => (
+                  <CommentThread
+                    key={group[0].thread?.root ?? index}
+                    comments={group}
+                    review={review}
+                    focus={focus}
+                  />
                 ))}
               </div>
             </td>

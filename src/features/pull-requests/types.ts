@@ -24,6 +24,7 @@ export const detailSchema = z.object({
   comments: z
     .object({
       author: z.string(),
+      avatarUrl: z.string().nullable().default(null),
       body: z.string(),
       createdAt: z.string(),
       path: z.string().nullable(),
