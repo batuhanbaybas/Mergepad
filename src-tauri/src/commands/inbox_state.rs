@@ -1,4 +1,5 @@
 use std::path::PathBuf;
+use std::time::Instant;
 
 use tokio::sync::Mutex;
 
@@ -8,15 +9,15 @@ use crate::infrastructure::inbox_file::InboxFile;
 
 pub struct InboxState {
     file: Mutex<InboxFile>,
-    /// Held for the length of a check.
-    pub syncing: Mutex<()>,
+    /// Held for the length of a check; says when the last one ended.
+    pub syncing: Mutex<Option<Instant>>,
 }
 
 impl InboxState {
     pub fn new(path: PathBuf) -> Self {
         Self {
             file: Mutex::new(InboxFile::new(path)),
-            syncing: Mutex::new(()),
+            syncing: Mutex::new(None),
         }
     }
 

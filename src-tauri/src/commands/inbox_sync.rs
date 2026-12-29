@@ -1,6 +1,6 @@
 //! Checks every watched repository, stores what is new and announces it.
 //! Runs while the app is open; the checkpoint covers the time it was not.
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_notification::NotificationExt;
@@ -16,15 +16,35 @@ use crate::domain::pull_request::RepositoryRef;
 use crate::domain::repository::ProviderKind;
 use crate::infrastructure::{github::GitHub, gitlab::GitLab, time};
 
-/// Short enough to feel current, far from the providers' hourly limits.
-const EVERY: Duration = Duration::from_secs(45);
+/// A check costs about six requests per repository and providers allow some
+/// thousands an hour, so the pause grows with the number watched.
+fn pause(watched: usize) -> Duration {
+    Duration::from_secs((watched as u64 * 12).max(20))
+}
+
+/// Coming back to the app checks at once, unless one just ran.
+const JUST_CHECKED: Duration = Duration::from_secs(10);
 
 pub fn start(app: AppHandle) {
     tauri::async_runtime::spawn(async move {
         loop {
             // A storage failure shows up when the inbox is read.
             let _ = run(&app).await;
-            tokio::time::sleep(EVERY).await;
+            let inbox = app.state::<InboxState>().read().await;
+            let watched = inbox.map_or(0, |inbox| inbox.watches.len());
+            tokio::time::sleep(pause(watched)).await;
+        }
+    });
+}
+
+/// For when the user looks at the app again.
+pub fn refresh(app: &AppHandle) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let state = app.state::<InboxState>();
+        let last = *state.syncing.lock().await;
+        if last.is_none_or(|at| at.elapsed() >= JUST_CHECKED) {
+            let _ = run(&app).await;
         }
     });
 }
@@ -44,7 +64,7 @@ async fn collect(app: &AppHandle, watch: &Watch) -> Result<Collected, ProviderEr
 pub async fn run(app: &AppHandle) -> Result<(), ProviderError> {
     let state = app.state::<InboxState>();
     // One check at a time: two would both announce the same events.
-    let _running = state.syncing.lock().await;
+    let mut last_run = state.syncing.lock().await;
     let watches = state.read().await?.watches;
     let mut fresh = Vec::new();
     for watch in watches {
@@ -67,6 +87,7 @@ pub async fn run(app: &AppHandle) -> Result<(), ProviderError> {
         let _ = app.emit("inbox-changed", ());
         fresh.extend(new);
     }
+    *last_run = Some(Instant::now());
     announce(app, &fresh);
     Ok(())
 }

@@ -2133,6 +2133,7 @@ version = "0.1.0"
 dependencies = [
  "dotenvy",
  "keyring",
+ "objc2-foundation",
  "reqwest",
  "serde",
  "serde_json",

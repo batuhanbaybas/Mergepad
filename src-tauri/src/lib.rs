@@ -13,11 +13,18 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .manage(commands::auth::AuthState::default())
         .setup(|app| {
+            #[cfg(target_os = "macos")]
+            infrastructure::app_nap::prevent();
             let folder = app.path().app_data_dir()?;
             let inbox = commands::inbox_state::InboxState::new(folder.join("inbox.json"));
             app.manage(inbox);
             commands::inbox_sync::start(app.handle().clone());
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::Focused(true) = event {
+                commands::inbox_sync::refresh(window.app_handle());
+            }
         })
         .invoke_handler(tauri::generate_handler![
             commands::auth::auth_status,

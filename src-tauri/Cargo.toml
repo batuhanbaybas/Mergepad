@@ -42,3 +42,6 @@ strip = true
 [dev-dependencies]
 tokio = { version = "1.55.1", features = ["macros", "rt"] }
 wiremock = "0.6.5"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSProcessInfo", "NSString"] }

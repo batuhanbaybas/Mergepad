@@ -1,3 +1,5 @@
+#[cfg(target_os = "macos")]
+pub mod app_nap;
 pub mod config;
 pub mod github;
 mod github_activity;
