@@ -112,3 +112,13 @@ fn keeps_own_actions_only_when_asked_to() {
     inbox.watch(&key).unwrap().include_own = true;
     assert_eq!(apply(&mut inbox, &key, own(), 2_002).len(), 1);
 }
+
+#[test]
+fn a_deleted_entry_stays_gone_when_read_again() {
+    let (mut inbox, key) = inbox();
+    let events = [("m", ActivityKind::Merged, 2_000)];
+    apply(&mut inbox, &key, found(&events, "a"), 2_001);
+    inbox.delete(&[inbox.entries[0].id()]);
+    assert!(apply(&mut inbox, &key, found(&events, "a"), 2_002).is_empty());
+    assert_eq!(inbox.visible().count(), 0);
+}

@@ -17,6 +17,19 @@ export const kinds = {
 
 export type Kind = keyof typeof kinds;
 export const allKinds = Object.keys(kinds) as Kind[];
+
+/** How the settings screen sorts the kinds. Every kind is in one group. */
+export const kindGroups: { title: string; kinds: Kind[] }[] = [
+  {
+    title: "Needs you",
+    kinds: ["reviewRequested", "mentioned", "assigned", "changesRequested"],
+  },
+  {
+    title: "Pull requests",
+    kinds: ["opened", "commented", "approved", "merged", "closed"],
+  },
+  { title: "Code", kinds: ["newCommits", "pushed"] },
+];
 const kindSchema = z.enum(allKinds as [Kind, ...Kind[]]);
 
 export const inboxSchema = z.object({

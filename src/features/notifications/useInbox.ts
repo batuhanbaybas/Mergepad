@@ -39,11 +39,15 @@ export function useInbox(service: InboxService = inboxService) {
     mutationFn: (ids: string[] | null) => service.markRead(ids),
     onSuccess: reload,
   });
+  const remove = useMutation({
+    mutationFn: (ids: string[]) => service.remove(ids),
+    onSuccess: reload,
+  });
   const check = useMutation({
     mutationFn: () => service.checkNow(),
     onSettled: reload,
   });
   const unread = query.data?.entries.filter((e) => !e.read).length ?? 0;
 
-  return { query, unread, watch, markRead, check };
+  return { query, unread, watch, markRead, remove, check };
 }

@@ -25,6 +25,7 @@ function show(watches: Inbox["watches"]) {
     load: vi.fn().mockResolvedValue({ watches, entries: [] }),
     watch: vi.fn().mockResolvedValue(undefined),
     markRead: vi.fn(),
+    remove: vi.fn(),
     checkNow: vi.fn(),
   };
   render(
@@ -44,7 +45,7 @@ afterEach(cleanup);
 describe("NotificationSettings", () => {
   it("turns a repository on with every kind", async () => {
     const service = show([]);
-    fireEvent.click(await screen.findByRole("checkbox", { name: /acme\/api/ }));
+    fireEvent.click(await screen.findByRole("switch", { name: "Notify about acme/api" }));
     await vi.waitFor(() =>
       expect(service.watch).toHaveBeenCalledWith(repository, allKinds, false),
     );
@@ -66,6 +67,21 @@ describe("NotificationSettings", () => {
         allKinds.filter((kind) => kind !== "merged"),
         false,
       ),
+    );
+  });
+
+  it("clears every kind without turning the repository off", async () => {
+    const watch = {
+      repository,
+      kinds: allKinds,
+      includeOwn: true,
+      checkedAt: null,
+      error: null,
+    };
+    const service = show([watch]);
+    fireEvent.click(await screen.findByRole("button", { name: "Clear all" }));
+    await vi.waitFor(() =>
+      expect(service.watch).toHaveBeenCalledWith(repository, [], true),
     );
   });
 });

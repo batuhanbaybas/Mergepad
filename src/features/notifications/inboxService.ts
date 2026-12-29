@@ -18,6 +18,9 @@ export const inboxService = {
   async markRead(ids: string[] | null) {
     await runCommand("mark_read", { ids });
   },
+  async remove(ids: string[]) {
+    await runCommand("delete_notifications", { ids });
+  },
   async checkNow() {
     await runCommand("check_now", {});
   },

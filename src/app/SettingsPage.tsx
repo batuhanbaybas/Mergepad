@@ -17,7 +17,7 @@ export function SettingsPage() {
   const { recent } = useRepositorySelection();
 
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-3 p-3">
+    <div className="flex w-full flex-col gap-3 p-3">
       <h1 className="text-lg font-semibold">Notification settings</h1>
       <NotificationSettings recent={recent} loadAll={loadAll} />
     </div>

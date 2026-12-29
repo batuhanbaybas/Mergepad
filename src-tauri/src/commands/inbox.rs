@@ -1,5 +1,6 @@
 //! IPC: `get_inbox`, `set_watch { repository, kinds, includeOwn }`,
-//! `mark_read { ids }` (all when null), `check_now`.
+//! `mark_read { ids }` (all when null), `delete_notifications { ids }`,
+//! `check_now`.
 use serde::Serialize;
 use tauri::{AppHandle, State};
 
@@ -115,6 +116,15 @@ pub async fn mark_read(
             }
         })
         .await?;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn delete_notifications(
+    ids: Vec<String>,
+    state: State<'_, InboxState>,
+) -> Result<(), CommandError> {
+    state.change(|inbox| inbox.delete(&ids)).await?;
     Ok(())
 }
 

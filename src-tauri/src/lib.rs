@@ -44,6 +44,7 @@ pub fn run() {
             commands::inbox::get_inbox,
             commands::inbox::set_watch,
             commands::inbox::mark_read,
+            commands::inbox::delete_notifications,
             commands::inbox::check_now,
             commands::merge::merge_pull_request,
             commands::merge_status::get_merge_status,

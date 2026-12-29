@@ -1,11 +1,14 @@
-import { CheckCheck, RefreshCw } from "lucide-react";
+import { CheckCheck, RefreshCw, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/atoms/button";
 import { Card } from "@/components/ui/atoms/card";
+import { Checkbox } from "@/components/ui/atoms/checkbox";
 import { Skeleton } from "@/components/ui/atoms/skeleton";
 import { errorMessage } from "@/shared/errors/commandError";
 import { timeAgo } from "@/shared/format/timeAgo";
 import type { InboxService } from "./inboxService";
-import { kinds, type Entry } from "./types";
+import { NotificationRow } from "./NotificationRow";
+import type { Entry } from "./types";
 import { useInbox } from "./useInbox";
 
 interface Props {
@@ -17,21 +20,59 @@ interface Props {
 const ago = (seconds: number) => timeAgo(new Date(seconds * 1000).toISOString());
 
 export function InboxView({ onOpen, onSettings, service }: Props) {
-  const { query, unread, markRead, check } = useInbox(service);
+  const { query, unread, markRead, remove, check } = useInbox(service);
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+
+  function select(id: string, on: boolean) {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
 
   if (query.isPending) return <Skeleton className="h-40 w-full" />;
   const watches = query.data?.watches ?? [];
   const entries = query.data?.entries ?? [];
   const checked = watches.flatMap((w) => w.checkedAt ?? []);
-  const failure = query.error ?? markRead.error ?? check.error;
+  // Only what is still listed counts as selected.
+  const chosen = entries.filter((e) => selected.has(e.id)).map((e) => e.id);
+  const all = entries.length > 0 && chosen.length === entries.length;
+  const failure = query.error ?? markRead.error ?? remove.error ?? check.error;
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        {entries.length > 0 && (
+          <Checkbox
+            aria-label="Select all"
+            className="ml-4"
+            checked={all ? true : chosen.length > 0 ? "indeterminate" : false}
+            onCheckedChange={() =>
+              setSelected(new Set(all ? [] : entries.map((e) => e.id)))
+            }
+          />
+        )}
         <span className="mr-auto">
+          {chosen.length > 0 && `${chosen.length} selected · `}
           {unread} unread
           {checked.length > 0 && ` · checked ${ago(Math.min(...checked))}`}
         </span>
+        {chosen.length > 0 && (
+          <Button
+            type="button"
+            variant="destructive"
+            size="sm"
+            disabled={remove.isPending}
+            onClick={() =>
+              remove.mutate(chosen, { onSuccess: () => setSelected(new Set()) })
+            }
+          >
+            <Trash2 />
+            Delete ({chosen.length})
+          </Button>
+        )}
         <Button
           type="button"
           variant="ghost"
@@ -83,40 +124,18 @@ export function InboxView({ onOpen, onSettings, service }: Props) {
       {entries.length > 0 && (
         <Card className="overflow-hidden py-0">
           <ul className="divide-y">
-            {entries.map((entry) => {
-              const { id, activity, repository, read } = entry;
-              return (
-                <li key={id}>
-                  <button
-                    type="button"
-                    className="flex w-full cursor-pointer items-start gap-3 px-4 py-3 text-left hover:bg-accent"
-                    onClick={() => {
-                      if (!read) markRead.mutate([id]);
-                      onOpen(entry);
-                    }}
-                  >
-                    <span
-                      aria-label={read ? "Read" : "Unread"}
-                      className={`mt-1.5 size-2 shrink-0 rounded-full ${read ? "" : "bg-blue-500"}`}
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span
-                        className={`block text-sm break-words ${read ? "text-muted-foreground" : "font-semibold"}`}
-                      >
-                        {activity.branch
-                          ? `Push to ${activity.branch} · ${activity.title}`
-                          : `${kinds[activity.kind]} · #${activity.number} ${activity.title}`}
-                      </span>
-                      <span className="block text-xs text-muted-foreground">
-                        {repository.fullName}
-                        {activity.actor && ` · ${activity.actor}`}
-                        {` · ${ago(activity.at)}`}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
+            {entries.map((entry) => (
+              <NotificationRow
+                key={entry.id}
+                entry={entry}
+                selected={selected.has(entry.id)}
+                onSelect={(on) => select(entry.id, on)}
+                onOpen={() => {
+                  if (!entry.read) markRead.mutate([entry.id]);
+                  onOpen(entry);
+                }}
+              />
+            ))}
           </ul>
         </Card>
       )}

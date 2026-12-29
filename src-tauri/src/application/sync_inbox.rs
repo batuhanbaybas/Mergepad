@@ -69,6 +69,7 @@ pub fn apply(inbox: &mut Inbox, key: &str, found: Collected, began: u64) -> Vec<
             repository: repository.clone(),
             activity,
             read: false,
+            deleted: false,
         })
         .collect();
 
@@ -99,12 +100,14 @@ fn trim(inbox: &mut Inbox) {
         if !entry.read {
             return true;
         }
-        kept += 1;
+        if !entry.deleted {
+            kept += 1;
+        }
         let key = Watch::key(&entry.repository);
         let rereadable = floors
             .iter()
             .any(|(k, floor)| *k == key && entry.activity.at >= *floor);
-        kept <= KEPT_READ || rereadable
+        (!entry.deleted && kept <= KEPT_READ) || rereadable
     });
 }
 

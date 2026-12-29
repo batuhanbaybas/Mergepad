@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Search } from "lucide-react";
 import { useState } from "react";
 import { Input } from "@/components/ui/atoms/input";
 import { Skeleton } from "@/components/ui/atoms/skeleton";
@@ -29,11 +30,8 @@ export function NotificationSettings({ recent, loadAll, service }: Props) {
   if (query.isPending) return <Skeleton className="h-40 w-full" />;
   const watches = query.data?.watches ?? [];
   const watched = new Map(watches.map((w) => [w.repository.url, w]));
-  const listed = [
-    ...watches.map((w) => w.repository),
-    ...recent.filter((r) => !watched.has(r.url)),
-  ];
-  const shown = new Set(listed.map((r) => r.url));
+  const available = recent.filter((r) => !watched.has(r.url));
+  const shown = new Set([...watched.keys(), ...available.map((r) => r.url)]);
   const found = (all.data ?? [])
     .filter((r) => !shown.has(r.url))
     .filter((r) => wanted && r.fullName.toLowerCase().includes(wanted))
@@ -53,25 +51,54 @@ export function NotificationSettings({ recent, loadAll, service }: Props) {
   );
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-6">
       <p className="text-sm text-muted-foreground">
-        Turning a repository on starts from now; older activity is not
-        fetched.
+        Choose which repositories notify you, and about what. Turning one on
+        starts from now; older activity is not fetched.
       </p>
       {failure != null && (
         <p role="alert" className="text-sm text-destructive">
           {errorMessage(failure)}
         </p>
       )}
-      {listed.map(row)}
-      <Input
-        aria-label="Find another repository"
-        placeholder="Find another repository…"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-      />
-      {all.isFetching && <Skeleton className="h-12 w-full" />}
-      {found.map(row)}
+      <section className="flex flex-col gap-3">
+        <h2 className="text-sm font-semibold">Add a repository</h2>
+        <div className="relative">
+          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            aria-label="Find another repository"
+            placeholder="Search all your repositories…"
+            className="pl-9"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+        {all.isFetching && <Skeleton className="h-16 w-full" />}
+        {found.map(row)}
+        {wanted.length > 1 && all.isSuccess && found.length === 0 && (
+          <p className="text-sm text-muted-foreground">
+            No other repository matches.
+          </p>
+        )}
+      </section>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-sm font-semibold">
+          Watching{" "}
+          <span className="text-muted-foreground">({watches.length})</span>
+        </h2>
+        {watches.length === 0 && (
+          <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+            No repository is being watched. Search above to add one.
+          </p>
+        )}
+        {watches.map((w) => row(w.repository))}
+      </section>
+      {available.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-sm font-semibold">Recently opened</h2>
+          {available.map(row)}
+        </section>
+      )}
     </div>
   );
 }

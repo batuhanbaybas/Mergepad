@@ -30,6 +30,9 @@ pub struct Entry {
     pub repository: Repository,
     pub activity: Activity,
     pub read: bool,
+    /// Hidden by the user. Kept while a check could still report it again.
+    #[serde(default)]
+    pub deleted: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -71,10 +74,19 @@ impl Inbox {
             .find(|w| Watch::key(&w.repository) == key)
     }
 
+    pub fn delete(&mut self, ids: &[String]) {
+        for entry in &mut self.entries {
+            if ids.contains(&entry.id()) {
+                entry.deleted = true;
+                entry.read = true;
+            }
+        }
+    }
+
     /// Entries of the kinds the user chose for their repository. Those of a
     /// repository no longer watched stay until read.
     pub fn visible(&self) -> impl Iterator<Item = &Entry> {
-        self.entries.iter().filter(|entry| {
+        self.entries.iter().filter(|e| !e.deleted).filter(|entry| {
             let key = Watch::key(&entry.repository);
             self.watches
                 .iter()
