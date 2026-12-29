@@ -1,0 +1,36 @@
+---
+description: Domain modeling, Git provider adapters, notifications, and reliable synchronization
+globs: "src/**/*.{ts,tsx}", "src-tauri/**/*.rs"
+alwaysApply: false
+---
+# Domain model
+- Normalize GitHub and GitLab into provider-neutral domain models.
+- Preserve provider identity: provider, host/base URL when applicable, repository ID, PR/MR ID, and provider-native URL.
+- Do not assume GitHub and GitLab semantics are identical. Keep provider-specific fields in adapter DTOs or explicit capability models.
+- Model activity/event type explicitly (review requested, mention, new commit, review submitted, changes requested, approved, merged, closed, assignment changed).
+- Separate provider event time, ingestion time, and last-seen/sync time.
+
+# Provider adapters
+- Define a provider port/interface in the application/domain boundary.
+- Implement GitHub and GitLab adapters independently.
+- Map provider-specific pagination, rate limits, permissions, and errors into normalized results.
+- Use least-privilege OAuth/app scopes. Request only the permissions needed for selected features.
+- Make API calls retry-aware; respect Retry-After and provider rate-limit headers.
+
+# Synchronization
+- Use webhooks only where a reachable receiver exists. A local desktop app cannot rely on inbound webhooks while offline.
+- Implement polling/reconciliation for desktop mode with configurable intervals and backoff.
+- Persist per-account/repository sync cursors or checkpoints.
+- Use overlap windows when polling timestamp-based APIs to avoid missing boundary events; deduplicate by stable provider event identity or a deterministic fingerprint.
+- Process events idempotently. Replaying a page must not create duplicate inbox items or notifications.
+- Handle pagination fully and persist progress only after successful processing.
+- On reconnect/startup, reconcile from the last successful checkpoint.
+- Surface last successful sync, current sync status, and actionable errors.
+- Do not mark an item read, resolved, or reviewed merely because it was fetched.
+
+# Notifications and reminders
+- Separate activity ingestion from notification delivery and user preferences.
+- Support deduplication, quiet hours, snooze, dismissal, and per-repository/user preferences as explicit domain behavior.
+- Avoid reminder spam: reminders must be rate-limited and stop when the underlying task is no longer actionable.
+- Distinguish "new activity" from "action required".
+- Make notification delivery failures retryable without re-ingesting the underlying event.

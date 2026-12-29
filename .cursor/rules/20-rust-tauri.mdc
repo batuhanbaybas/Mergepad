@@ -1,0 +1,45 @@
+---
+description: Rust backend, Tauri commands, IPC, persistence, and native integration
+globs: "src-tauri/**/*.rs"
+alwaysApply: false
+---
+# Rust boundaries
+- Keep Tauri command handlers thin: parse/validate input, call an application use-case, map the result to a stable IPC DTO.
+- Put business rules in application/domain modules, not in command handlers.
+- Keep provider HTTP clients and SQLite implementations in infrastructure adapters.
+- Use traits at meaningful variation boundaries (Git provider, repository, clock, notification delivery); avoid abstractions with only one caller and no expected variation.
+- Use typed structs/enums and serde. Avoid passing arbitrary JSON through the entire application.
+- Return structured, user-safe errors; do not leak tokens, SQL details, or provider response bodies.
+
+# File size
+- A Rust source file must not exceed 200 lines, tests included.
+- When a file would exceed the limit, split it into modules by responsibility, following SOLID and idiomatic Rust (cohesive modules, minimal visibility, intentional re-exports). Do not split arbitrarily by line count.
+
+# Async and concurrency
+- Use Tokio async APIs appropriately; do not block the async runtime with synchronous I/O.
+- Bound concurrency and provider request rates.
+- Add timeouts and cancellation behavior for network operations.
+- Make background jobs observable and stoppable during app shutdown.
+- Do not spawn untracked infinite tasks.
+
+# Tauri and IPC
+- Expose only necessary commands and events.
+- Validate every command argument; never trust frontend input.
+- Keep command names and DTOs documented and stable.
+- Use Tauri capabilities with least privilege. Do not grant broad filesystem, shell, or network permissions without a concrete need.
+- Do not store provider tokens in frontend state, localStorage, or logs. Use an OS-backed secure credential store/keyring where feasible; document platform limitations.
+- Emit events for meaningful state changes, not every internal implementation detail.
+
+# Persistence
+- Use migrations for schema changes.
+- Use transactions for multi-step state changes.
+- Store timestamps in UTC and convert for display at the UI boundary.
+- Design sync checkpoints and event writes to survive crashes.
+- Enforce uniqueness/idempotency at the database level where possible.
+- Never delete user-authored review drafts or local state as a side effect of sync without an explicit product rule.
+
+# Tests
+- Unit-test domain and application logic.
+- Test migrations and repository adapters.
+- Test command input validation and error mapping.
+- Run `cargo fmt --check`, `cargo clippy`, and `cargo test` when available.

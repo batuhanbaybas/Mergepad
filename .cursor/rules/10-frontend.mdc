@@ -1,0 +1,43 @@
+---
+description: React, TypeScript, feature modules, and Atomic Design conventions
+globs: "src/**/*.{ts,tsx}"
+alwaysApply: false
+---
+# Frontend structure
+- Organize product capabilities under `src/features/<feature-name>/`.
+- A feature owns its components, hooks, services, state, schemas, types, and tests where appropriate.
+- Expose only intentional public APIs from a feature's `index.ts`. Other features must not import its internal paths.
+- Keep app composition, routing, global providers, and layouts under `src/app/`.
+- Keep cross-feature primitives under `src/shared/`; do not put feature-specific business logic there.
+- Keep Tauri bridge implementations under `src/infrastructure/tauri/`.
+
+# Atomic Design
+- `atoms/`: small, reusable primitives with no business knowledge.
+- `molecules/`: small combinations of atoms with a focused UI responsibility.
+- `organisms/`: substantial UI sections; may compose feature-facing slots but should not own unrelated business workflows.
+- `templates/`: page-level layout composition without route-specific data fetching.
+- Feature-specific components stay inside their feature. Atomic Design is primarily for shared design-system UI, not a reason to move every component into a global folder.
+
+# React and TypeScript
+- Use function components and hooks.
+- Use TanStack Router for routing; keep route definitions and router setup under `src/app/`.
+- Keep components focused; extract domain operations into services/use-cases.
+- Use TanStack Query for remote/async server-like state; use Zustand only for genuine client/UI state.
+- Do not duplicate query data into Zustand without a clear reason.
+- Validate forms and untrusted frontend payloads with Zod.
+- Use React Hook Form for non-trivial forms.
+- Avoid effects for derived state; derive during render or with memoization when needed.
+- Avoid prop drilling across distant boundaries; do not introduce global state for local concerns.
+- Prefer accessible semantic HTML, keyboard support, and visible focus states.
+- Use design tokens; avoid arbitrary one-off colors and spacing.
+- Use shadcn/ui for primitives; add them with `npx shadcn@latest add <name>` (see `components.json`) instead of writing your own.
+- shadcn primitives live in `src/components/ui/atoms/`; compose them into molecules and organisms. Tokens are defined in `src/styles/global.css`.
+- Do not call Tauri commands directly from arbitrary components. Use typed feature services or infrastructure adapters.
+
+# Suggested frontend layout
+`src/app`, `src/features`, `src/components/ui/{atoms,molecules,organisms,templates}`, `src/shared`, `src/infrastructure`, `src/styles`.
+
+# Tests
+- Test user-visible behavior with Testing Library.
+- Test hooks/services independently where practical.
+- Cover loading, empty, error, stale, and permission-denied states for inbox/review flows.

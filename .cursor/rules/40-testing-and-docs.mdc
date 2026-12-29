@@ -1,0 +1,12 @@
+---
+description: Testing, documentation, and delivery standards
+alwaysApply: true
+---
+- Add tests alongside new behavior; do not defer all tests to a later phase.
+- Prefer deterministic tests with injected clock, provider client, storage, and notification dependencies.
+- Cover duplicate events, out-of-order events, pagination, rate limits, token expiry, offline startup, app restart, and partial sync failures.
+- Test accessibility and keyboard navigation for interactive UI.
+- Document architectural decisions that affect module boundaries, data ownership, security, or sync semantics in ADRs.
+- Update setup instructions and environment variable examples when developer workflow changes.
+- Never commit real credentials, tokens, personal data, or private repository fixtures.
+- Before completion, report: summary, key files, tests/checks run, and known limitations.

@@ -1,0 +1,23 @@
+mod application;
+mod commands;
+mod domain;
+mod infrastructure;
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    infrastructure::config::load_env_file();
+    tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
+        .manage(commands::auth::AuthState::default())
+        .invoke_handler(tauri::generate_handler![
+            commands::auth::auth_status,
+            commands::auth::start_sign_in,
+            commands::auth::poll_sign_in,
+            commands::auth::sign_out,
+            commands::repositories::list_repositories,
+            commands::pull_requests::list_pull_requests,
+            commands::pull_request_detail::get_pull_request
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}

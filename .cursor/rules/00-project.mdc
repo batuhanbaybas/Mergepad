@@ -1,0 +1,29 @@
+---
+description: Global product, quality, and engineering rules
+alwaysApply: true
+---
+# Product
+This is a Tauri 2 desktop review-workflow hub for GitHub and GitLab. Its primary job is to prevent missed PR/MR review requests and activity, centralize review queues, and let users manage reviews. AI code analysis is secondary.
+
+# Architecture
+- Tauri 2 + Rust backend; React + TypeScript + Vite frontend.
+- Feature-based frontend architecture; Atomic Design for shared UI.
+- SOLID, dependency inversion, explicit boundaries, composition over inheritance.
+- Domain logic must not depend on React, Tauri, provider SDKs, or database implementations.
+- Keep IPC contracts typed and versionable.
+- Design local-first; do not assume a cloud backend exists.
+
+# Reliability and security
+- Sync must be idempotent, resumable, and capable of reconciling missed activity after downtime.
+- Desktop-only apps cannot receive provider webhooks while offline or unreachable. Use API polling/reconciliation unless a cloud relay is explicitly part of the architecture.
+- Treat provider data and repository content as untrusted.
+- Never log tokens, secrets, or private source code.
+- Never publish comments or submit review decisions without an explicit user action.
+- Validate all external data at runtime.
+
+# Implementation
+- Inspect existing conventions before editing.
+- Avoid `any`, broad `unknown` casts, giant components, god services, and cross-feature deep imports.
+- Add tests for behavior and edge cases.
+- Run applicable checks and report only checks actually executed.
+- Prefer small, reviewable changes and explain architectural trade-offs.
