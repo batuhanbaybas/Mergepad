@@ -14,7 +14,8 @@ TypeScript.
 - Open the last repository automatically on launch
 - List open pull/merge requests of one repository
 - Read the description, changed files with diffs, and comments
-- Browse diffs in a read-only editor view, unified or side by side
+- Browse diffs in a read-only editor view: folder tree, file filter, unified or
+  side by side, changed words highlighted, `J`/`K` to move between files
 - See recent commits with their diffs, branches and repository activity, all
   inside the app
 
