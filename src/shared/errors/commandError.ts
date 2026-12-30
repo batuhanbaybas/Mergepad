@@ -15,6 +15,7 @@ const commandErrorSchema = z.object({
     "unavailable",
     "invalidResponse",
     "rejected",
+    "appRefused",
     "protectedBranch",
     "branchMoved",
     "notFound",
@@ -62,6 +63,8 @@ export function errorMessage(error: unknown): string {
       return "The server sent an unexpected response.";
     case "rejected":
       return "The provider did not accept this. Reload the page and try again.";
+    case "appRefused":
+      return "Sign-in was refused. Check the Application ID, that “Confidential” is off and that device authorization is on.";
     case "protectedBranch":
       return "This branch is protected and cannot be deleted.";
     case "branchMoved":

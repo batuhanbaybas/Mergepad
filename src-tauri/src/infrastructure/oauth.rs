@@ -12,6 +12,13 @@ use crate::domain::error::ProviderError;
 const DEVICE_GRANT: &str = "urn:ietf:params:oauth:grant-type:device_code";
 
 #[derive(Deserialize)]
+#[serde(untagged)]
+enum CodeAnswer {
+    Code(CodeResponse),
+    Refused { error: String },
+}
+
+#[derive(Deserialize)]
 struct CodeResponse {
     device_code: String,
     user_code: String,
@@ -84,15 +91,26 @@ impl DeviceFlow {
         match body.error.as_deref() {
             Some("authorization_pending") => Ok(Poll::Pending),
             Some("slow_down") => Ok(Poll::SlowDown),
-            Some("access_denied") => Err(ProviderError::AccessDenied),
-            Some("expired_token") => Err(ProviderError::CodeExpired),
-            // GitHub refuses a renewal without a client secret, which a
-            // desktop app cannot hold: only signing in again helps.
-            Some("invalid_grant" | "bad_refresh_token" | "incorrect_client_credentials") => {
-                Err(ProviderError::Unauthorized)
-            }
-            _ => Err(ProviderError::InvalidResponse),
+            Some(error) => Err(refusal(error)),
+            None => Err(ProviderError::InvalidResponse),
         }
+    }
+}
+
+fn refusal(error: &str) -> ProviderError {
+    match error {
+        "access_denied" => ProviderError::AccessDenied,
+        "expired_token" => ProviderError::CodeExpired,
+        // GitHub refuses a renewal without a client secret, which a
+        // desktop app cannot hold: only signing in again helps.
+        "invalid_grant" | "bad_refresh_token" | "incorrect_client_credentials" => {
+            ProviderError::Unauthorized
+        }
+        // A wrong ID, a confidential app, or device flow switched off.
+        "invalid_client" | "unauthorized_client" | "device_flow_disabled" => {
+            ProviderError::AppRefused
+        }
+        _ => ProviderError::InvalidResponse,
     }
 }
 
@@ -102,7 +120,10 @@ impl OAuthClient for DeviceFlow {
             ("client_id", self.config.client_id.as_str()),
             ("scope", self.config.scope),
         ];
-        let body: CodeResponse = self.post(self.config.code_path, &form).await?;
+        let body = match self.post(self.config.code_path, &form).await? {
+            CodeAnswer::Code(body) => body,
+            CodeAnswer::Refused { error } => return Err(refusal(&error)),
+        };
         // The user is sent here, so it must belong to the provider.
         let target =
             Url::parse(&body.verification_uri).map_err(|_| ProviderError::InvalidResponse)?;

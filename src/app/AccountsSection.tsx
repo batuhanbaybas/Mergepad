@@ -5,7 +5,7 @@ import {
   type Provider,
 } from "@/features/repositories";
 
-/** Every account side by side; any number can be connected. */
+/** One account per row; any number can be connected. */
 export function AccountsSection() {
   const client = useQueryClient();
   const { forget } = useRepositorySelection();
@@ -20,12 +20,7 @@ export function AccountsSection() {
   }
 
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold">Accounts</h2>
-      <p className="text-sm text-muted-foreground">
-        Connect the accounts you open and watch repositories from.
-      </p>
-      <div className="grid items-start gap-3 lg:grid-cols-2">
+    <div className="flex flex-col gap-3">
         {accounts.map(({ id, title }) => (
           <AuthGate
             key={id}
@@ -43,7 +38,6 @@ export function AccountsSection() {
             forget("gitlabServer");
           }}
         />
-      </div>
-    </section>
+    </div>
   );
 }

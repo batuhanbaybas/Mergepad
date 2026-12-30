@@ -1,5 +1,6 @@
 pub mod account;
 pub mod activity;
+pub mod alerts;
 pub mod auth;
 pub mod branch;
 pub mod error;

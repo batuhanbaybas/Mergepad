@@ -89,10 +89,17 @@ const notificationsRoute = createRoute({
   component: NotificationsPage,
 });
 
+const settingsSections = ["accounts", "notifications", "appearance"] as const;
+type SettingsSection = (typeof settingsSections)[number];
+
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/settings",
   component: SettingsPage,
+  // In the address, so that other screens can link to one section.
+  validateSearch: (search): { section?: SettingsSection } => ({
+    section: settingsSections.find((id) => id === search.section),
+  }),
 });
 
 const routeTree = rootRoute.addChildren([

@@ -1,4 +1,4 @@
-import { CheckCheck, RefreshCw, Trash2 } from "lucide-react";
+import { BellOff, CheckCheck, RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/atoms/button";
 import { Card } from "@/components/ui/atoms/card";
@@ -36,6 +36,7 @@ export function InboxView({ onOpen, onSettings, service }: Props) {
   }
 
   const [only, setOnly] = useState<string | null>(null);
+  const [unreadOnly, setUnreadOnly] = useState(false);
 
   if (query.isPending) return <Skeleton className="h-40 w-full" />;
   const watches = query.data?.watches ?? [];
@@ -46,7 +47,13 @@ export function InboxView({ onOpen, onSettings, service }: Props) {
   const shown = current
     ? groups.filter((g) => g.repository.url === current)
     : groups;
-  const entries = shown.flatMap((g) => g.entries);
+  const visible = shown
+    .map((g) => ({
+      ...g,
+      entries: unreadOnly ? g.entries.filter((e) => !e.read) : g.entries,
+    }))
+    .filter((g) => g.entries.length > 0);
+  const entries = visible.flatMap((g) => g.entries);
   const checked = watches.flatMap((w) => w.checkedAt ?? []);
   // Only what is still listed counts as selected.
   const chosen = entries.filter((e) => selected.has(e.id)).map((e) => e.id);
@@ -66,10 +73,31 @@ export function InboxView({ onOpen, onSettings, service }: Props) {
             }
           />
         )}
+        <div role="group" aria-label="Show" className="flex gap-1">
+          <Button
+            type="button"
+            size="sm"
+            variant={unreadOnly ? "ghost" : "secondary"}
+            aria-pressed={!unreadOnly}
+            onClick={() => setUnreadOnly(false)}
+          >
+            All
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={unreadOnly ? "secondary" : "ghost"}
+            aria-pressed={unreadOnly}
+            onClick={() => setUnreadOnly(true)}
+          >
+            Unread ({unread})
+          </Button>
+        </div>
         <span className="mr-auto">
-          {chosen.length > 0 && `${chosen.length} selected · `}
-          {unread} unread
-          {checked.length > 0 && ` · checked ${ago(Math.min(...checked))}`}
+          {chosen.length > 0 && `${chosen.length} selected`}
+          {chosen.length === 0 &&
+            checked.length > 0 &&
+            `Checked ${ago(Math.min(...checked))}`}
         </span>
         {chosen.length > 0 && (
           <Button
@@ -138,11 +166,16 @@ export function InboxView({ onOpen, onSettings, service }: Props) {
         </Card>
       )}
       {watches.length > 0 && entries.length === 0 && (
-        <Card className="items-center text-sm text-muted-foreground">
-          Nothing new. The app checks by itself while it is open, and when you return to it.
+        <Card className="items-center gap-2 px-4 py-10 text-center">
+          <BellOff className="size-8 text-muted-foreground" />
+          <p className="text-sm font-medium">You're all caught up</p>
+          <p className="text-sm text-muted-foreground">
+            The app checks by itself while it is open, and when you return to
+            it.
+          </p>
         </Card>
       )}
-      {shown.map((group) => (
+      {visible.map((group) => (
         <RepositoryGroup
           key={group.repository.url}
           group={group}

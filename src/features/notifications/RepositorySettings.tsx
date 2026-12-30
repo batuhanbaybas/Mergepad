@@ -1,9 +1,11 @@
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
+import { Badge } from "@/components/ui/atoms/badge";
 import { Button } from "@/components/ui/atoms/button";
 import { Card } from "@/components/ui/atoms/card";
 import { Switch } from "@/components/ui/atoms/switch";
 import type { Repository } from "@/features/repositories";
+import { toneOf } from "@/shared/format/tone";
 import { timeAgo } from "@/shared/format/timeAgo";
 import { KindPicker } from "./KindPicker";
 import { allKinds, type Kind, type Watch } from "./types";
@@ -25,7 +27,7 @@ function status(watch: Watch | undefined): string {
 /** Whether, and about what, one repository notifies. */
 export function RepositorySettings(props: Props) {
   const { repository, watch, disabled, onChange } = props;
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const includeOwn = watch?.includeOwn ?? false;
   const [owner, name] = [
     repository.fullName.slice(0, repository.fullName.lastIndexOf("/")),
@@ -33,11 +35,13 @@ export function RepositorySettings(props: Props) {
   ];
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
+    <Card
+      className={`gap-0 overflow-hidden py-0 ${watch ? "" : "border-dashed"}`}
+    >
       <div className="flex items-center gap-3 px-4 py-3">
         <span
           aria-hidden
-          className="grid size-9 shrink-0 place-content-center rounded-lg bg-muted text-sm font-semibold uppercase"
+          className={`grid size-10 shrink-0 place-content-center rounded-lg text-sm font-semibold uppercase ${toneOf(repository.fullName)}`}
         >
           {name.charAt(0)}
         </span>
@@ -51,6 +55,11 @@ export function RepositorySettings(props: Props) {
             {status(watch)}
           </span>
         </span>
+        {watch && (
+          <Badge variant="secondary" className="shrink-0">
+            {watch.kinds.length} of {allKinds.length} events
+          </Badge>
+        )}
         <Switch
           aria-label={`Notify about ${repository.fullName}`}
           checked={watch !== undefined}
@@ -60,12 +69,13 @@ export function RepositorySettings(props: Props) {
         {watch && (
           <Button
             type="button"
-            variant="ghost"
-            size="icon-sm"
+            variant="outline"
+            size="sm"
             aria-expanded={open}
             aria-label={`Options for ${repository.fullName}`}
             onClick={() => setOpen(!open)}
           >
+            Customize
             <ChevronDown className={open ? "rotate-180" : ""} />
           </Button>
         )}

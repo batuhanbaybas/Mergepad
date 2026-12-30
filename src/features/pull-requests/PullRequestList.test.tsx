@@ -23,6 +23,7 @@ const paged = (items: PullRequest[], hasNext = false) => () =>
 function show(
   load: () => Promise<{ items: PullRequest[]; hasNext: boolean }>,
   onPage = vi.fn(),
+  me?: string,
 ) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -32,6 +33,7 @@ function show(
       <PullRequestList
         repository={{ provider: "github", id: "1", fullName: "acme/api" }}
         load={load}
+        me={me}
         page={1}
         onPage={onPage}
         onOpen={() => {}}
@@ -47,6 +49,11 @@ describe("PullRequestList", () => {
     show(paged([pullRequest]));
     expect(await screen.findByText("Fix login")).toBeTruthy();
     expect(screen.getByText("Draft")).toBeTruthy();
+  });
+
+  it("points out a review requested from the signed-in user", async () => {
+    show(paged([{ ...pullRequest, reviewers: ["ada"] }]), vi.fn(), "ada");
+    expect(await screen.findByText("Your review requested")).toBeTruthy();
   });
 
   it("shows the empty state", async () => {

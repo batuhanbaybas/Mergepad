@@ -60,6 +60,7 @@ describe("NotificationSettings", () => {
       error: null,
     };
     const service = show([watch]);
+    fireEvent.click(await screen.findByRole("button", { name: /Options for/ }));
     fireEvent.click(await screen.findByRole("checkbox", { name: "Merged" }));
     await vi.waitFor(() =>
       expect(service.watch).toHaveBeenCalledWith(
@@ -79,6 +80,7 @@ describe("NotificationSettings", () => {
       error: null,
     };
     const service = show([watch]);
+    fireEvent.click(await screen.findByRole("button", { name: /Options for/ }));
     fireEvent.click(await screen.findByRole("button", { name: "Clear all" }));
     await vi.waitFor(() =>
       expect(service.watch).toHaveBeenCalledWith(repository, [], true),

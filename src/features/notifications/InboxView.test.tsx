@@ -78,6 +78,15 @@ describe("InboxView selection", () => {
     expect(screen.getByRole("button", { name: "Delete (2)" })).toBeTruthy();
   });
 
+  it("can show only what is unread", async () => {
+    show([entry("first", 1), { ...entry("second", 2), read: false }]);
+    fireEvent.click(
+      await screen.findByRole("button", { name: /^Unread \(/ }),
+    );
+    expect(screen.queryByText("first")).toBeNull();
+    expect(screen.getByText("second")).toBeTruthy();
+  });
+
   it("narrows the list, and select all, to one repository", async () => {
     show([entry("first", 1), { ...entry("second", 2), repository: other }]);
     fireEvent.click(await screen.findByRole("button", { name: /acme\/web/ }));

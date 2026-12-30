@@ -1,5 +1,6 @@
 #[cfg(target_os = "macos")]
 mod account;
+pub mod alert_store;
 pub mod app_nap;
 pub mod config;
 pub mod github;

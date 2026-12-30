@@ -12,6 +12,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
         .manage(commands::auth::AuthState::default())
+        .manage(infrastructure::alert_store::AlertStore::default())
         .setup(|app| {
             #[cfg(target_os = "macos")]
             infrastructure::app_nap::prevent();
@@ -19,6 +20,8 @@ pub fn run() {
             app.state::<commands::auth::AuthState>()
                 .servers
                 .load(folder.join("gitlab-server.json"));
+            app.state::<infrastructure::alert_store::AlertStore>()
+                .load(folder.join("alerts.json"));
             let inbox = commands::inbox_state::InboxState::new(folder.join("inbox.json"));
             app.manage(inbox);
             commands::inbox_sync::start(app.handle().clone());
@@ -35,6 +38,9 @@ pub fn run() {
             commands::auth::poll_sign_in,
             commands::auth::sign_out,
             commands::account::get_account,
+            commands::alerts::get_alert_settings,
+            commands::alerts::set_alert_settings,
+            commands::alerts::send_test_notification,
             commands::server::get_gitlab_server,
             commands::server::set_gitlab_server,
             commands::repositories::list_repositories,

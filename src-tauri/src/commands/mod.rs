@@ -1,4 +1,5 @@
 pub mod account;
+pub mod alerts;
 pub mod auth;
 pub mod branches;
 pub mod comments;

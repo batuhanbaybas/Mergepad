@@ -14,6 +14,8 @@ import type { RepositoryTarget } from "./types";
 
 interface Props {
   repository: RepositoryTarget;
+  /** The signed-in username. */
+  me?: string;
   onOpen: (number: number) => void;
   load?: typeof listPullRequests;
   page: number;
@@ -21,7 +23,7 @@ interface Props {
 }
 
 export function PullRequestList(props: Props) {
-  const { repository, onOpen, page, onPage } = props;
+  const { repository, me, onOpen, page, onPage } = props;
   const { load = listPullRequests } = props;
   const query = useQuery({
     queryKey: ["pullRequests", repository.provider, repository.id, "list", page],
@@ -38,6 +40,7 @@ export function PullRequestList(props: Props) {
     <PullRequestRow
       key={pullRequest.number}
       pullRequest={pullRequest}
+      me={me}
       prefix={repository.provider === "github" ? "#" : "!"}
       onOpen={onOpen}
     />

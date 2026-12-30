@@ -2,6 +2,7 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui/atoms/button";
 import { Card } from "@/components/ui/atoms/card";
+import { useAccount } from "@/features/auth";
 import {
   HistoryTab,
   MergedBranch,
@@ -14,6 +15,7 @@ import { sectionTitle } from "./sections";
 export function PullRequestsPage() {
   const { selected } = useRepositorySelection();
   const navigate = useNavigate();
+  const account = useAccount(selected?.provider);
   // Kept in the URL so that "back" returns to the same section.
   const search = useSearch({ from: "/pull-requests" });
   const { tab = "pulls", branch, done, number, source, head } = search;
@@ -78,6 +80,7 @@ export function PullRequestsPage() {
       {tab === "pulls" ? (
         <PullRequestList
           repository={selected}
+          me={account?.username}
           page={page}
           onPage={showPage}
           onOpen={(number) => select({ type: "pull", number })}

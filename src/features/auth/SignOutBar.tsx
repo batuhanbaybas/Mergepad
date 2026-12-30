@@ -25,19 +25,32 @@ export function SignOutBar({ provider, title, account, pending, error, onSignOut
     <Card className="gap-2 px-4 py-4">
       <div className="flex flex-wrap items-center gap-3">
         <ProviderMark provider={provider} />
-        <div className="min-w-32 flex-1">
-          <h2 className="truncate text-sm font-semibold" title={title}>
-            {title}
-          </h2>
+        <div className="flex min-w-32 flex-1 flex-col gap-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <h2 className="truncate text-sm font-semibold" title={title}>
+              {title}
+            </h2>
+            <span className="flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+              <CircleCheck className="size-3" />
+              Connected
+            </span>
+          </div>
           {confirming ? (
             <p className="text-xs text-muted-foreground">
               This clears your selections for this account.
             </p>
           ) : (
-            <p className="flex items-center gap-1.5 text-xs text-emerald-400">
-              <CircleCheck className="size-3.5" />
-              Connected
-            </p>
+            account && (
+              <p className="flex min-w-0 items-center gap-2 text-xs">
+                <Avatar name={account.username} url={account.avatarUrl} />
+                <span className="truncate font-medium">
+                  {account.name ?? account.username}
+                </span>
+                <span className="truncate text-muted-foreground">
+                  @{account.username}
+                </span>
+              </p>
+            )
           )}
         </div>
         {confirming ? (
@@ -63,27 +76,15 @@ export function SignOutBar({ provider, title, account, pending, error, onSignOut
         ) : (
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             size="sm"
+            className="text-muted-foreground"
             onClick={() => setConfirming(true)}
           >
             Sign out
           </Button>
         )}
       </div>
-      {account && (
-        <div className="flex items-center gap-2 border-t pt-3">
-          <Avatar name={account.username} url={account.avatarUrl} />
-          <span className="min-w-0">
-            <span className="block text-sm font-medium break-words">
-              {account.name ?? account.username}
-            </span>
-            <span className="block text-xs break-all text-muted-foreground">
-              @{account.username}
-            </span>
-          </span>
-        </div>
-      )}
       {error != null && (
         <p role="alert" className="text-xs text-destructive">
           {errorMessage(error)}

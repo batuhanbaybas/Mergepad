@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/atoms/badge";
+import { RelativeTime } from "@/shared/format/RelativeTime";
 import { Avatar } from "@/shared/comments/Avatar";
 import type { Destination, HistoryEntry } from "./historyService";
 
@@ -9,7 +10,7 @@ interface Props {
 }
 
 export function HistoryRow({ entry, onSelect }: Props) {
-  const { title, detail, badge, to, author } = entry;
+  const { title, detail, at, badge, to, author } = entry;
   const content = (
     <>
       {author && <Avatar name={author.name} url={author.avatarUrl} />}
@@ -25,6 +26,7 @@ export function HistoryRow({ entry, onSelect }: Props) {
             </>
           )}
           {detail}
+          {at && <RelativeTime value={at} />}
         </span>
       </span>
       {badge && (

@@ -60,14 +60,14 @@ export interface HistoryEntry {
   key: string;
   title: string;
   detail: string;
+  /** When it happened, shown relative to now. */
+  at?: string;
   /** Who wrote it; shown with their picture. */
   author?: { name: string; avatarUrl: string | null };
   badge?: string;
   to?: Destination;
   branch?: BranchInfo;
 }
-
-const when = (value: string) => new Date(value).toLocaleString();
 
 function run(
   command: string,
@@ -94,7 +94,8 @@ export async function listCommits(
     items: items.map((commit) => ({
       key: commit.sha,
       title: commit.title,
-      detail: when(commit.committedAt),
+      detail: "",
+      at: commit.committedAt,
       author: { name: commit.author, avatarUrl: commit.avatarUrl },
       badge: commit.sha.slice(0, 7),
       to: { type: "commit", sha: commit.sha },
@@ -145,7 +146,8 @@ export async function listEvents(
     items: items.map((event) => ({
       key: event.id,
       title: `${event.actor} ${event.summary}`,
-      detail: when(event.createdAt),
+      detail: "",
+      at: event.createdAt,
       badge: event.kind === "pullRequest" ? "pull request" : event.kind,
       to:
         event.pullRequest !== null

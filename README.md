@@ -6,7 +6,7 @@ A desktop app for following and handling GitHub pull requests and GitLab merge
 requests, so that review requests and important updates do not get missed.
 Built with Tauri 2, Rust, React and TypeScript.
 
-> Early development, version 0.3.0. Mergepad changes something on GitHub or GitLab (comments,
+> Early development, version 0.7.0. Mergepad changes something on GitHub or GitLab (comments,
 > review verdicts, merging, closing, deleting a branch) only when you press the
 > button for it.
 

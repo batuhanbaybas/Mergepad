@@ -52,10 +52,6 @@ export function NotificationSettings({ recent, loadAll, service }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-sm text-muted-foreground">
-        Choose which repositories notify you, and about what. Turning one on
-        starts from now; older activity is not fetched.
-      </p>
       {failure != null && (
         <p role="alert" className="text-sm text-destructive">
           {errorMessage(failure)}

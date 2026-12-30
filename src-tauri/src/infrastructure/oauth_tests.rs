@@ -49,3 +49,10 @@ async fn a_refused_renewal_asks_to_sign_in_again() {
     let result = flow.refresh(&Token::new("r")).await.map(|_| ());
     assert_eq!(result, Err(ProviderError::Unauthorized));
 }
+
+#[tokio::test]
+async fn says_when_the_application_is_refused() {
+    let (_server, flow) = flow(401, json!({"error": "invalid_client"})).await;
+    let result = flow.start().await.map(|code| code.user_code);
+    assert_eq!(result, Err(ProviderError::AppRefused));
+}

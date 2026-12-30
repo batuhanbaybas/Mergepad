@@ -14,7 +14,7 @@ use crate::domain::error::ProviderError;
 use crate::domain::inbox::{Entry, Watch};
 use crate::domain::pull_request::RepositoryRef;
 use crate::domain::repository::ProviderKind;
-use crate::infrastructure::{github::GitHub, gitlab::GitLab, time};
+use crate::infrastructure::{alert_store::AlertStore, github::GitHub, gitlab::GitLab, time};
 
 /// A check costs about six requests per repository and providers allow some
 /// thousands an hour, so the pause grows with the number watched.
@@ -127,6 +127,9 @@ fn line(entry: &Entry) -> String {
 
 /// A failed delivery loses nothing: the entry is already in the inbox.
 fn announce(app: &AppHandle, fresh: &[Entry]) {
+    if !app.state::<AlertStore>().get().allows(time::unix_now()) {
+        return;
+    }
     let show = |title: &str, body: String| {
         let _ = app.notification().builder().title(title).body(body).show();
     };

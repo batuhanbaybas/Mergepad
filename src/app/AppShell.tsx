@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Outlet, useRouterState } from "@tanstack/react-router";
+import {
+  Outlet,
+  useNavigate,
+  useRouterState,
+} from "@tanstack/react-router";
 import {
   SidebarInset,
   SidebarProvider,
@@ -16,11 +20,37 @@ import {
   useRepositorySelection,
   type Repository,
 } from "@/features/repositories";
+import { InboxAlerts } from "@/features/notifications";
 import { AppSidebar } from "./AppSidebar";
+import { useOpenNotification } from "./useOpenNotification";
 
-/** The sidebar appears once there is a repository to navigate. */
 export function AppShell() {
+  const openNotification = useOpenNotification();
+  const navigate = useNavigate();
+  return (
+    <>
+      <Screen />
+      {/* Over every screen, whichever one is open. */}
+      <InboxAlerts
+        onOpen={openNotification}
+        onShowAll={() => void navigate({ to: "/notifications" })}
+      />
+    </>
+  );
+}
+
+/** The sidebar appears on the screens of the selected repository. */
+function Screen() {
   const { selected } = useRepositorySelection();
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  // Settings belong to the app, not to a repository or its branches.
+  if (path === "/settings") {
+    return (
+      <div className="h-svh overflow-y-auto">
+        <Outlet />
+      </div>
+    );
+  }
   if (!selected) return <Outlet />;
 
   return (
@@ -50,8 +80,8 @@ export function AppShell() {
 function SignedIn(props: { repository: Repository; children: ReactNode }) {
   const { provider } = props.repository;
   const path = useRouterState({ select: (s) => s.location.pathname });
-  // These two show more than the current repository, and manage accounts.
-  const independent = path === "/settings" || path === "/notifications";
+  // Shows more than the current repository.
+  const independent = path === "/notifications";
   const status = useAuthStatus(provider);
   const client = useQueryClient();
   const providers = useProviders();
