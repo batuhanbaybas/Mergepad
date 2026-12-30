@@ -10,6 +10,28 @@ Built with Tauri 2, Rust, React and TypeScript.
 > review verdicts, merging, closing, deleting a branch) only when you press the
 > button for it.
 
+## Install
+
+Packages are built for **Apple Silicon Macs** only.
+
+```sh
+brew install --cask batuhanbaybas/tap/mergepad
+```
+
+Or download the `.dmg` from the
+[latest release](https://github.com/batuhanbaybas/Mergepad/releases/latest) and
+drag **mergepad** into **Applications**.
+
+Mergepad is not signed with an Apple Developer certificate or notarized, so macOS
+blocks it or says it is damaged. After installing, run this once:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/mergepad.app
+```
+
+It removes the "downloaded from the internet" mark from this app only, which
+skips Apple's check for it. Run it only for a copy from the links above.
+
 ## Features
 
 ### Repositories
@@ -26,6 +48,7 @@ Built with Tauri 2, Rust, React and TypeScript.
 - Browse diffs in a read-only editor view: folder tree, file filter, unified or
   side by side, changed words highlighted, `J`/`K` to move between files
 - Comment on lines of a pull request or commit diff
+- Requests waiting for your review are marked in the list, as are your own
 - Reply to comments, resolve conversations, approve or request changes
   (GitLab has no "request changes" here)
 - See which files have comments, list them all, and step through them with
@@ -42,6 +65,7 @@ Built with Tauri 2, Rust, React and TypeScript.
 
 - Recent commits with their diffs, branches and repository activity
 - Long lists are fetched from the provider one page at a time
+- Commits and requests can be grouped by author (within the loaded page)
 
 ### Notifications
 
@@ -51,6 +75,13 @@ Built with Tauri 2, Rust, React and TypeScript.
 - Your own actions are left out unless you turn them on for a repository
 - Unread count in the sidebar, desktop notifications, and a list where you can
   mark them read or select and delete them
+- A card inside the app when something new arrives
+- Turn desktop notifications off, send a test, or set quiet hours
+
+### Appearance
+
+- System, light or dark theme
+- Choose how lists and diffs open
 
 ## How notifications work
 
@@ -70,14 +101,16 @@ return to its window.
 Not there yet: running in the background with the window closed, editing or
 deleting comments.
 
-## Requirements
+## Building from source
+
+### Requirements
 
 - [Node.js](https://nodejs.org) 22 or newer and [Yarn](https://yarnpkg.com)
 - [Rust](https://rustup.rs) (stable)
 - The [Tauri system dependencies](https://tauri.app/start/prerequisites/) for
   your platform
 
-## Setup
+### Setup
 
 ```bash
 yarn install
@@ -99,7 +132,7 @@ and enter the address and Application ID in **Settings → Accounts**.
 No client secret is needed. `.env` is git-ignored; client IDs are public and are
 embedded into the app at compile time.
 
-## Development
+### Development
 
 ```bash
 yarn tauri dev
@@ -121,6 +154,14 @@ app.
 The icon command also writes iOS and Android sizes, which this desktop app does
 not use. The app's version is set only in `package.json`: the sidebar and the packaged
 app both read it.
+
+### Releases
+
+Pushing a `v<version>` tag that matches `package.json` starts
+`.github/workflows/release.yml`, which builds the Apple Silicon package into a
+draft release. The workflow reads the repository variables
+`OAUTH_GITHUB_CLIENT_ID` and `OAUTH_GITLAB_CLIENT_ID`. The Homebrew cask in
+[homebrew-tap](https://github.com/batuhanbaybas/homebrew-tap) is updated by hand.
 
 ## Security
 
