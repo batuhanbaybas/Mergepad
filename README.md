@@ -1,10 +1,12 @@
+<img src="public/icon.svg" alt="" width="96">
+
 # Mergepad
 
 A desktop app for following and handling GitHub pull requests and GitLab merge
 requests, so that review requests and important updates do not get missed.
 Built with Tauri 2, Rust, React and TypeScript.
 
-> Early development. Mergepad changes something on GitHub or GitLab (comments,
+> Early development, version 0.3.0. Mergepad changes something on GitHub or GitLab (comments,
 > review verdicts, merging, closing, deleting a branch) only when you press the
 > button for it.
 
@@ -108,6 +110,11 @@ app.
 | `cd src-tauri && cargo test` | Rust tests |
 | `cd src-tauri && cargo clippy --all-targets` | Rust lints |
 | `yarn tauri build`       | Packaged app   |
+| `yarn tauri icon src-tauri/app-icon.svg` | Regenerate the app icons |
+
+The icon command also writes iOS and Android sizes, which this desktop app does
+not use. The version is set in `package.json`, `src-tauri/tauri.conf.json` and
+`src-tauri/Cargo.toml`; the sidebar shows the one in `tauri.conf.json`.
 
 ## Security
 
