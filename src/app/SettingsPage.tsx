@@ -69,7 +69,7 @@ export function SettingsPage() {
   return (
     <div className="flex min-h-full flex-col">
       {/* A plain arrow at the window's edge reads the same on every system. */}
-      <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 bg-background px-3">
+      <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 bg-background/80 px-3 backdrop-blur">
         <Button
           type="button"
           variant="ghost"
