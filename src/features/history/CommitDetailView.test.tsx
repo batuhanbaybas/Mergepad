@@ -17,6 +17,7 @@ describe("CommitDetailView", () => {
             Promise.resolve({
               message: "Fix bug",
               author: "kim",
+              avatarUrl: null,
               committedAt: "2020-01-01T00:00:00Z",
               files: [],
             })

@@ -7,7 +7,10 @@ import { Skeleton } from "@/components/ui/atoms/skeleton";
 import { errorMessage } from "@/shared/errors/commandError";
 import { timeAgo } from "@/shared/format/timeAgo";
 import type { InboxService } from "./inboxService";
+import { groupByRepository } from "./groupByRepository";
 import { NotificationRow } from "./NotificationRow";
+import { RepositoryFilter } from "./RepositoryFilter";
+import { RepositoryGroup } from "./RepositoryGroup";
 import type { Entry } from "./types";
 import { useInbox } from "./useInbox";
 
@@ -32,9 +35,18 @@ export function InboxView({ onOpen, onSettings, service }: Props) {
     });
   }
 
+  const [only, setOnly] = useState<string | null>(null);
+
   if (query.isPending) return <Skeleton className="h-40 w-full" />;
   const watches = query.data?.watches ?? [];
-  const entries = query.data?.entries ?? [];
+  const everything = query.data?.entries ?? [];
+  const groups = groupByRepository(everything);
+  // A repository whose last entry was deleted no longer filters anything.
+  const current = groups.some((g) => g.repository.url === only) ? only : null;
+  const shown = current
+    ? groups.filter((g) => g.repository.url === current)
+    : groups;
+  const entries = shown.flatMap((g) => g.entries);
   const checked = watches.flatMap((w) => w.checkedAt ?? []);
   // Only what is still listed counts as selected.
   const chosen = entries.filter((e) => selected.has(e.id)).map((e) => e.id);
@@ -87,13 +99,22 @@ export function InboxView({ onOpen, onSettings, service }: Props) {
           type="button"
           variant="ghost"
           size="sm"
-          disabled={unread === 0}
-          onClick={() => markRead.mutate(null)}
+          disabled={shown.every((g) => g.unread === 0)}
+          onClick={() =>
+            markRead.mutate(
+              current
+                ? entries.flatMap((e) => (e.read ? [] : [e.id]))
+                : null,
+            )
+          }
         >
           <CheckCheck />
           Mark all read
         </Button>
       </div>
+      {groups.length > 1 && (
+        <RepositoryFilter groups={groups} current={current} onChange={setOnly} />
+      )}
       {failure != null && (
         <Card role="alert" className="px-4 text-sm text-destructive">
           {errorMessage(failure)}
@@ -121,24 +142,30 @@ export function InboxView({ onOpen, onSettings, service }: Props) {
           Nothing new. The app checks by itself while it is open, and when you return to it.
         </Card>
       )}
-      {entries.length > 0 && (
-        <Card className="overflow-hidden py-0">
-          <ul className="divide-y">
-            {entries.map((entry) => (
-              <NotificationRow
-                key={entry.id}
-                entry={entry}
-                selected={selected.has(entry.id)}
-                onSelect={(on) => select(entry.id, on)}
-                onOpen={() => {
-                  if (!entry.read) markRead.mutate([entry.id]);
-                  onOpen(entry);
-                }}
-              />
-            ))}
-          </ul>
-        </Card>
-      )}
+      {shown.map((group) => (
+        <RepositoryGroup
+          key={group.repository.url}
+          group={group}
+          onMarkRead={() =>
+            markRead.mutate(
+              group.entries.flatMap((e) => (e.read ? [] : [e.id])),
+            )
+          }
+        >
+          {group.entries.map((entry) => (
+            <NotificationRow
+              key={entry.id}
+              entry={entry}
+              selected={selected.has(entry.id)}
+              onSelect={(on) => select(entry.id, on)}
+              onOpen={() => {
+                if (!entry.read) markRead.mutate([entry.id]);
+                onOpen(entry);
+              }}
+            />
+          ))}
+        </RepositoryGroup>
+      ))}
     </div>
   );
 }

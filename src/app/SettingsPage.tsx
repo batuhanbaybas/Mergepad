@@ -1,8 +1,11 @@
+import { Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/atoms/button";
 import { NotificationSettings } from "@/features/notifications";
 import {
   listRepositories,
   useRepositorySelection,
 } from "@/features/repositories";
+import { AccountsSection } from "./AccountsSection";
 
 /** A provider that is not signed in simply offers nothing. */
 async function loadAll() {
@@ -14,11 +17,19 @@ async function loadAll() {
 }
 
 export function SettingsPage() {
-  const { recent } = useRepositorySelection();
+  const { recent, selected } = useRepositorySelection();
 
   return (
     <div className="flex w-full flex-col gap-3 p-3">
-      <h1 className="text-lg font-semibold">Notification settings</h1>
+      <h1 className="text-lg font-semibold">Settings</h1>
+      {/* Signing out can leave no repository, and with it no sidebar. */}
+      {!selected && (
+        <Button asChild variant="outline" size="sm" className="self-start">
+          <Link to="/">Back to repositories</Link>
+        </Button>
+      )}
+      <AccountsSection />
+      <h2 className="mt-3 text-sm font-semibold">Notifications</h2>
       <NotificationSettings recent={recent} loadAll={loadAll} />
     </div>
   );

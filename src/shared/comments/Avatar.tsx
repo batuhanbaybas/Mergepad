@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toneOf } from "@/shared/format/tone";
 
 interface Props {
   name: string;
@@ -24,7 +25,7 @@ export function Avatar({ name, url }: Props) {
   return (
     <span
       aria-hidden
-      className={`${shape} flex items-center justify-center bg-muted text-xs font-semibold uppercase`}
+      className={`${shape} flex items-center justify-center text-xs font-semibold uppercase ${toneOf(name)}`}
     >
       {name.charAt(0)}
     </span>

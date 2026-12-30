@@ -33,7 +33,7 @@ export function CommitDetailView({ repository, sha, load = getCommit }: Props) {
       </Card>
     );
   }
-  const { message, files, author, committedAt } = query.data;
+  const { message, files, author, avatarUrl, committedAt } = query.data;
   const [title, ...body] = message.split("\n");
 
   return (
@@ -41,7 +41,12 @@ export function CommitDetailView({ repository, sha, load = getCommit }: Props) {
       <header className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <h1 className="text-lg font-semibold break-words">{title}</h1>
-          <CommitMeta sha={sha} author={author} committedAt={committedAt}>
+          <CommitMeta
+            sha={sha}
+            author={author}
+            avatarUrl={avatarUrl}
+            committedAt={committedAt}
+          >
             <ChangeStats
               files={files}
               comments={review.comments.length}

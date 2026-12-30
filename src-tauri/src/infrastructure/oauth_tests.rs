@@ -42,3 +42,10 @@ async fn rejects_a_foreign_verification_page() {
     let result = flow.start().await.map(|code| code.user_code);
     assert_eq!(result, Err(ProviderError::InvalidResponse));
 }
+
+#[tokio::test]
+async fn a_refused_renewal_asks_to_sign_in_again() {
+    let (_server, flow) = flow(200, json!({"error": "incorrect_client_credentials"})).await;
+    let result = flow.refresh(&Token::new("r")).await.map(|_| ());
+    assert_eq!(result, Err(ProviderError::Unauthorized));
+}

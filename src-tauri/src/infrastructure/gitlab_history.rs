@@ -45,6 +45,8 @@ impl HistoryProvider for GitLab {
             sha: item.id,
             title: item.title,
             author: item.author_name,
+            // GitLab's commits carry no picture.
+            avatar_url: None,
             committed_at: item.committed_date,
             url: item.web_url,
         }))
@@ -90,6 +92,7 @@ impl HistoryProvider for GitLab {
         Ok(CommitDetail {
             message: found.message,
             author: found.author_name,
+            avatar_url: None,
             committed_at: found.committed_date,
             files: diffs.into_iter().map(file).collect(),
         })

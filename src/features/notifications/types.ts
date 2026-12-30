@@ -16,6 +16,21 @@ export const kinds = {
 } as const;
 
 export type Kind = keyof typeof kinds;
+
+/** What one notification is, in a word or two. */
+export const kindLabels: Record<Kind, string> = {
+  reviewRequested: "Review requested",
+  mentioned: "Mention",
+  assigned: "Assigned",
+  changesRequested: "Changes requested",
+  approved: "Approved",
+  commented: "Comment",
+  opened: "New pull request",
+  newCommits: "New commits",
+  pushed: "Push",
+  merged: "Merged",
+  closed: "Closed",
+};
 export const allKinds = Object.keys(kinds) as Kind[];
 
 /** How the settings screen sorts the kinds. Every kind is in one group. */

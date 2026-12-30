@@ -4,7 +4,7 @@ use super::github::GitHub;
 use super::github_branches::{BranchResponse, branch};
 use super::github_detail::{FileResponse, file};
 use super::github_events::{EventResponse, event};
-use super::github_pulls::{User, login};
+use super::github_pulls::{User, avatar, login};
 use super::http;
 use crate::domain::branch::Branch;
 use crate::domain::error::ProviderError;
@@ -64,6 +64,7 @@ impl HistoryProvider for GitHub {
                 .next()
                 .unwrap_or_default()
                 .to_owned(),
+            avatar_url: avatar(item.author.as_ref()),
             author: match item.author {
                 Some(user) => login(Some(user)),
                 None => item.commit.author.name,
@@ -108,6 +109,7 @@ impl HistoryProvider for GitHub {
         let found: CommitDetailResponse =
             http::get_one(self.client(), self.url(&path)?, &self.headers()?).await?;
         Ok(CommitDetail {
+            avatar_url: avatar(found.author.as_ref()),
             author: match found.author {
                 Some(user) => login(Some(user)),
                 None => found.commit.author.name,

@@ -10,6 +10,7 @@ pub struct CommitDto {
     sha: String,
     title: String,
     author: String,
+    avatar_url: Option<String>,
     committed_at: String,
     url: String,
 }
@@ -39,6 +40,8 @@ pub struct EventDto {
 pub struct CommitDetailDto {
     message: String,
     author: String,
+    #[serde(rename = "avatarUrl")]
+    avatar_url: Option<String>,
     #[serde(rename = "committedAt")]
     committed_at: String,
     files: Vec<FileDto>,
@@ -49,6 +52,7 @@ impl From<CommitDetail> for CommitDetailDto {
         Self {
             message: value.message,
             author: value.author,
+            avatar_url: value.avatar_url,
             committed_at: value.committed_at,
             files: value.files.into_iter().map(FileDto::from).collect(),
         }
@@ -61,6 +65,7 @@ impl From<Commit> for CommitDto {
             sha: value.sha,
             title: value.title,
             author: value.author,
+            avatar_url: value.avatar_url,
             committed_at: value.committed_at,
             url: value.url,
         }

@@ -86,7 +86,11 @@ impl DeviceFlow {
             Some("slow_down") => Ok(Poll::SlowDown),
             Some("access_denied") => Err(ProviderError::AccessDenied),
             Some("expired_token") => Err(ProviderError::CodeExpired),
-            Some("invalid_grant") => Err(ProviderError::Unauthorized),
+            // GitHub refuses a renewal without a client secret, which a
+            // desktop app cannot hold: only signing in again helps.
+            Some("invalid_grant" | "bad_refresh_token" | "incorrect_client_credentials") => {
+                Err(ProviderError::Unauthorized)
+            }
             _ => Err(ProviderError::InvalidResponse),
         }
     }

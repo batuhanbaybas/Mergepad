@@ -14,6 +14,7 @@ impl SessionStore for Memory {
         Ok(())
     }
     async fn delete(&self) -> Result<(), ProviderError> {
+        *self.0.lock().unwrap() = None;
         Ok(())
     }
 }
@@ -60,4 +61,26 @@ async fn requires_sign_in() {
     let store = Memory(Mutex::new(None));
     let result = access_token(&store, &Refresher, 0).await;
     assert_eq!(result, Err(ProviderError::NotSignedIn));
+}
+
+struct Refused;
+
+impl OAuthClient for Refused {
+    async fn start(&self) -> Result<DeviceAuthorization, ProviderError> {
+        Err(ProviderError::Network)
+    }
+    async fn poll(&self, _: &Token) -> Result<Poll, ProviderError> {
+        Err(ProviderError::Network)
+    }
+    async fn refresh(&self, _: &Token) -> Result<Session, ProviderError> {
+        Err(ProviderError::Unauthorized)
+    }
+}
+
+#[tokio::test]
+async fn forgets_a_session_that_cannot_be_renewed() {
+    let store = Memory(Mutex::new(Some(session("old", 1_000))));
+    let result = access_token(&store, &Refused, 990).await;
+    assert_eq!(result, Err(ProviderError::Unauthorized));
+    assert_eq!(store.load().await.unwrap(), None);
 }

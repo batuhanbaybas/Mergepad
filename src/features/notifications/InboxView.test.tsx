@@ -28,7 +28,9 @@ const entry = (id: string, number: number) => ({
   },
 });
 
-function show() {
+const other = { ...repository, fullName: "acme/web", url: "https://x.test/w" };
+
+function show(entries = [entry("first", 1), entry("second", 2)]) {
   globalThis.ResizeObserver ??= class {
     observe() {}
     unobserve() {}
@@ -37,7 +39,7 @@ function show() {
   const service = {
     load: vi.fn().mockResolvedValue({
       watches: [],
-      entries: [entry("first", 1), entry("second", 2)],
+      entries,
     }),
     watch: vi.fn(),
     markRead: vi.fn(),
@@ -74,5 +76,13 @@ describe("InboxView selection", () => {
       await screen.findByRole("checkbox", { name: "Select all" }),
     );
     expect(screen.getByRole("button", { name: "Delete (2)" })).toBeTruthy();
+  });
+
+  it("narrows the list, and select all, to one repository", async () => {
+    show([entry("first", 1), { ...entry("second", 2), repository: other }]);
+    fireEvent.click(await screen.findByRole("button", { name: /acme\/web/ }));
+    expect(screen.queryByText("first")).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select all" }));
+    expect(screen.getByRole("button", { name: "Delete (1)" })).toBeTruthy();
   });
 });

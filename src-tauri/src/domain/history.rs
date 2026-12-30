@@ -11,6 +11,7 @@ pub struct Commit {
     pub sha: String,
     pub title: String,
     pub author: String,
+    pub avatar_url: Option<String>,
     pub committed_at: String,
     pub url: String,
 }
@@ -50,6 +51,7 @@ pub enum EventTarget {
 pub struct CommitDetail {
     pub message: String,
     pub author: String,
+    pub avatar_url: Option<String>,
     pub committed_at: String,
     pub files: Vec<ChangedFile>,
 }

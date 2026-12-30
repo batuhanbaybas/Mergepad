@@ -1,11 +1,17 @@
-import { Outlet } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Outlet, useRouterState } from "@tanstack/react-router";
 import {
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/atoms/sidebar";
 import { TooltipProvider } from "@/components/ui/atoms/tooltip";
-import { useRepositorySelection } from "@/features/repositories";
+import { ConnectProvider, useAuthStatus } from "@/features/auth";
+import {
+  useRepositorySelection,
+  type Repository,
+} from "@/features/repositories";
 import { AppSidebar } from "./AppSidebar";
 
 /** The sidebar appears once there is a repository to navigate. */
@@ -26,10 +32,33 @@ export function AppShell() {
             </span>
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <Outlet />
+            <SignedIn repository={selected}>
+              <Outlet />
+            </SignedIn>
           </div>
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>
+  );
+}
+
+/** Offers signing in where the user is, once the session has ended. */
+function SignedIn(props: { repository: Repository; children: ReactNode }) {
+  const { provider } = props.repository;
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  // These two show more than the current repository, and manage accounts.
+  const independent = path === "/settings" || path === "/notifications";
+  const status = useAuthStatus(provider);
+  const client = useQueryClient();
+  if (independent || status.data !== false) return props.children;
+
+  return (
+    <div className="mx-auto w-full max-w-md p-3">
+      <ConnectProvider
+        provider={provider}
+        title={provider === "github" ? "GitHub" : "GitLab"}
+        onSignedIn={() => void client.invalidateQueries()}
+      />
+    </div>
   );
 }

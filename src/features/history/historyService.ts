@@ -13,11 +13,13 @@ const commitSchema = z.object({
   sha: z.string(),
   title: z.string(),
   author: z.string(),
+  avatarUrl: z.string().nullable(),
   committedAt: z.string(),
 });
 const detailSchema = z.object({
   message: z.string(),
   author: z.string(),
+  avatarUrl: z.string().nullable(),
   committedAt: z.string(),
   files: changedFileSchema.array(),
 });
@@ -58,6 +60,8 @@ export interface HistoryEntry {
   key: string;
   title: string;
   detail: string;
+  /** Who wrote it; shown with their picture. */
+  author?: { name: string; avatarUrl: string | null };
   badge?: string;
   to?: Destination;
   branch?: BranchInfo;
@@ -90,7 +94,8 @@ export async function listCommits(
     items: items.map((commit) => ({
       key: commit.sha,
       title: commit.title,
-      detail: `${commit.author} · ${when(commit.committedAt)}`,
+      detail: when(commit.committedAt),
+      author: { name: commit.author, avatarUrl: commit.avatarUrl },
       badge: commit.sha.slice(0, 7),
       to: { type: "commit", sha: commit.sha },
     })),

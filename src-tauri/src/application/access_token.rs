@@ -13,7 +13,14 @@ where
         return Ok(session.access);
     }
     let refresh = session.refresh.ok_or(ProviderError::Unauthorized)?;
-    let renewed = oauth.refresh(&refresh).await?;
+    let renewed = match oauth.refresh(&refresh).await {
+        // Dead for good: forgetting it brings the sign-in screen back.
+        Err(ProviderError::Unauthorized) => {
+            store.delete().await?;
+            return Err(ProviderError::Unauthorized);
+        }
+        renewed => renewed?,
+    };
     store.save(&renewed).await?;
     Ok(renewed.access)
 }
