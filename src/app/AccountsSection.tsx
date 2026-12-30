@@ -1,5 +1,4 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Card } from "@/components/ui/atoms/card";
 import { AuthGate } from "@/features/auth";
 import {
   useRepositorySelection,
@@ -32,16 +31,15 @@ export function AccountsSection() {
       </p>
       <div className="grid items-start gap-3 lg:grid-cols-2">
         {accounts.map(({ id, title }) => (
-          <Card key={id} className="px-4 py-3">
-            <AuthGate
-              provider={id}
-              title={title}
-              onSessionChange={() => changed(id)}
-              onSignOut={() => forget(id)}
-            >
-              {null}
-            </AuthGate>
-          </Card>
+          <AuthGate
+            key={id}
+            provider={id}
+            title={title}
+            onSessionChange={() => changed(id)}
+            onSignOut={() => forget(id)}
+          >
+            {null}
+          </AuthGate>
         ))}
       </div>
     </section>

@@ -102,4 +102,25 @@ describe("AuthGate", () => {
     await screen.findByRole("button", { name: "Sign in with GitHub" });
     expect(onChange).toHaveBeenCalled();
   });
+
+  it("explains the setup when there is no client ID", async () => {
+    const open = vi.fn(() => Promise.resolve());
+    show(
+      fakeService({
+        start: () =>
+          Promise.reject({
+            kind: "notConfigured",
+            variable: "GITHUB_CLIENT_ID",
+          }),
+        open,
+      }),
+    );
+    await signIn();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Open the GitHub page" }),
+    );
+    expect(open).toHaveBeenCalledWith(
+      "https://github.com/settings/applications/new",
+    );
+  });
 });

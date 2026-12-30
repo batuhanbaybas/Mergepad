@@ -25,15 +25,18 @@ export function DeviceCodeSteps({ title, code, service, onCancel }: Props) {
   }
 
   return (
-    <div className="flex w-full flex-col items-center gap-4">
-      <output className="w-full rounded-lg border border-dashed bg-muted py-3 font-mono text-2xl tracking-widest select-all">
+    <div className="flex w-full flex-col gap-3 border-t pt-3">
+      <output
+        aria-label="Sign-in code"
+        className="rounded-lg border border-dashed bg-muted py-3 text-center font-mono text-2xl tracking-widest select-all"
+      >
         {code.userCode}
       </output>
-      <Button type="button" size="lg" className="w-full" onClick={() => void copyAndOpen()}>
+      <Button type="button" onClick={() => void copyAndOpen()}>
         {copied ? <Check /> : <Copy />}
         Copy code and open {title}
       </Button>
-      <ol className="list-inside list-decimal self-start text-left text-sm text-muted-foreground">
+      <ol className="list-inside list-decimal text-sm text-muted-foreground">
         <li>Press the button above.</li>
         <li>Paste the code on the {title} page.</li>
         <li>Approve access. This screen updates by itself.</li>
@@ -43,16 +46,18 @@ export function DeviceCodeSteps({ title, code, service, onCancel }: Props) {
           Could not copy. Type the code on the page that opened.
         </p>
       )}
-      <p className="flex items-center gap-2 text-sm" role="status">
-        <LoaderCircle className="size-4 animate-spin" />
-        {copied ? "Code copied. " : ""}Waiting for approval…
-      </p>
       <p className="text-xs break-all text-muted-foreground">
         {code.verificationUri}
       </p>
-      <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-        Cancel
-      </Button>
+      <div className="flex items-center justify-between gap-2">
+        <p className="flex items-center gap-2 text-sm" role="status">
+          <LoaderCircle className="size-4 animate-spin" />
+          {copied ? "Code copied. " : ""}Waiting for approval…
+        </p>
+        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
     </div>
   );
 }

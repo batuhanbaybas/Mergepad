@@ -54,6 +54,7 @@ export function AuthGate(props: Props) {
   return (
     <div className="flex flex-col gap-3">
       <SignOutBar
+        provider={provider}
         title={title}
         pending={signOut.isPending}
         error={signOut.error}
