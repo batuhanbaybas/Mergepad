@@ -7,6 +7,8 @@ import type { AuthService } from "./authService";
 
 function fakeService(overrides: Partial<AuthService> = {}): AuthService {
   return {
+    account: () =>
+      Promise.resolve({ username: "kim", name: "Kim Lee", avatarUrl: null }),
     isSignedIn: () => Promise.resolve(false),
     start: () =>
       Promise.resolve({
@@ -122,5 +124,11 @@ describe("AuthGate", () => {
     expect(open).toHaveBeenCalledWith(
       "https://github.com/settings/applications/new",
     );
+  });
+
+  it("says which account is connected", async () => {
+    show(fakeService({ isSignedIn: () => Promise.resolve(true) }));
+    expect(await screen.findByText("Kim Lee")).toBeTruthy();
+    expect(screen.getByText("@kim")).toBeTruthy();
   });
 });

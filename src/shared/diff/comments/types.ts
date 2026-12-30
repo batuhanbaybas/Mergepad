@@ -40,7 +40,7 @@ export type CommentTarget =
   | { type: "commit"; sha: string };
 
 export interface ReviewRepository {
-  provider: "github" | "gitlab";
+  provider: "github" | "gitlab" | "gitlabServer";
   id: string;
   fullName: string;
 }

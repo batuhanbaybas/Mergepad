@@ -12,15 +12,10 @@ pub async fn provider_config(
     state: &AuthState,
 ) -> Result<ProviderConfig, ProviderError> {
     let _guard = state.session.lock().await;
-    let oauth = DeviceFlow::new(config::oauth(kind)?)?;
-    let token = access_token(
-        &session_store(kind, &state.cache)?,
-        &oauth,
-        time::unix_now(),
-    )
-    .await?;
+    let oauth = DeviceFlow::new(config::oauth(kind, &state.servers)?)?;
+    let token = access_token(&session_store(kind, state)?, &oauth, time::unix_now()).await?;
     Ok(ProviderConfig {
-        base_url: config::api_url(kind)?,
+        base_url: config::api_url(kind, &state.servers)?,
         token,
     })
 }

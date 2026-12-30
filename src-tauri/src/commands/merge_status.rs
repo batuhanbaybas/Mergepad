@@ -74,7 +74,7 @@ pub async fn get_merge_status(
             let api = GitHub::new(config)?;
             api.merge_status(&repository, number, &head).await?
         }
-        ProviderKind::GitLab => {
+        ProviderKind::GitLab | ProviderKind::GitLabServer => {
             let api = GitLab::new(config)?;
             api.merge_status(&repository, number, &head).await?
         }

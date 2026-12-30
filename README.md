@@ -15,6 +15,8 @@ Built with Tauri 2, Rust, React and TypeScript.
 ### Repositories
 
 - Sign in with GitHub or GitLab (OAuth device flow); no password enters the app
+- Add your company's own GitLab in **Settings** and use it next to gitlab.com
+  (GitLab 17.9 or newer is recommended)
 - Work on one repository at a time: search them all, jump between recent ones,
   and reopen the last one on launch
 
@@ -87,8 +89,12 @@ Then set the OAuth client IDs in `.env`. You only need the provider you use.
 | Variable           | Where to get it                                                                                                                |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
 | `GITHUB_CLIENT_ID` | [New OAuth App](https://github.com/settings/applications/new): check **Enable Device Flow**, callback URL `http://localhost`   |
-| `GITLAB_CLIENT_ID` | [Applications](https://gitlab.com/-/user_settings/applications): **Confidential** off, scope `api`, redirect `http://localhost` |
+| `GITLAB_CLIENT_ID` | [Applications](https://gitlab.com/-/user_settings/applications): **Confidential** off, **Device authorization grant** on, scope `api`, redirect `http://localhost` |
 | `GITLAB_BASE_URL`  | Only for self-hosted GitLab; defaults to `https://gitlab.com`                                                                  |
+
+A company GitLab needs no variables: create an application there (same settings)
+and enter the address and Application ID in **Settings → Accounts**.
+`GITLAB_BASE_URL` instead replaces gitlab.com altogether.
 
 No client secret is needed. `.env` is git-ignored; client IDs are public and are
 embedded into the app at compile time.

@@ -34,7 +34,7 @@ macro_rules! on_provider {
                 let $api = GitHub::new(config)?;
                 $call.await?
             }
-            ProviderKind::GitLab => {
+            ProviderKind::GitLab | ProviderKind::GitLabServer => {
                 let $api = GitLab::new(config)?;
                 $call.await?
             }
@@ -120,7 +120,9 @@ pub async fn get_branch(
     let (kind, config) = session(provider, &state).await?;
     let found = match kind {
         ProviderKind::GitHub => GitHub::new(config)?.branch(&repository, &name).await,
-        ProviderKind::GitLab => GitLab::new(config)?.branch(&repository, &name).await,
+        ProviderKind::GitLab | ProviderKind::GitLabServer => {
+            GitLab::new(config)?.branch(&repository, &name).await
+        }
     };
     match found {
         Ok(branch) => Ok(Some(branch.into())),

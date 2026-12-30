@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const providerSchema = z.enum(["github", "gitlab"]);
+export const providerSchema = z.enum(["github", "gitlab", "gitlabServer"]);
 export type Provider = z.infer<typeof providerSchema>;
 
 export const repositorySchema = z.object({

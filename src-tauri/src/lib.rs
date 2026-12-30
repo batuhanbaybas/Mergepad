@@ -16,6 +16,9 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             infrastructure::app_nap::prevent();
             let folder = app.path().app_data_dir()?;
+            app.state::<commands::auth::AuthState>()
+                .servers
+                .load(folder.join("gitlab-server.json"));
             let inbox = commands::inbox_state::InboxState::new(folder.join("inbox.json"));
             app.manage(inbox);
             commands::inbox_sync::start(app.handle().clone());
@@ -31,6 +34,9 @@ pub fn run() {
             commands::auth::start_sign_in,
             commands::auth::poll_sign_in,
             commands::auth::sign_out,
+            commands::account::get_account,
+            commands::server::get_gitlab_server,
+            commands::server::set_gitlab_server,
             commands::repositories::list_repositories,
             commands::pull_requests::list_pull_requests,
             commands::pull_request_detail::get_pull_request,

@@ -2,9 +2,13 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
+#[allow(clippy::enum_variant_names)] // They are the products' names.
 pub enum ProviderKind {
     GitHub,
     GitLab,
+    /// A GitLab of the user's company, next to gitlab.com.
+    #[serde(rename = "gitlabServer")]
+    GitLabServer,
 }
 
 /// Provider-neutral repository (a GitLab "project").

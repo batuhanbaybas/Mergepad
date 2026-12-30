@@ -16,6 +16,8 @@ export function ConnectProvider(props: Props) {
   const client = useQueryClient();
   const signedIn = useCallback(() => {
     onSignedIn?.();
+    // Someone else may have signed in.
+    client.removeQueries({ queryKey: ["account", provider] });
     client.setQueryData(["auth", provider], true);
   }, [client, provider, onSignedIn]);
 

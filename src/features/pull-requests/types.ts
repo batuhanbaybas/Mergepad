@@ -38,7 +38,7 @@ export type PullRequestDetail = z.infer<typeof detailSchema>;
 export type Comment = PullRequestDetail["comments"][number];
 
 export interface RepositoryTarget {
-  provider: "github" | "gitlab";
+  provider: "github" | "gitlab" | "gitlabServer";
   id: string;
   fullName: string;
 }

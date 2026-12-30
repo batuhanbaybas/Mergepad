@@ -2,7 +2,8 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { z } from "zod";
 import { runCommand } from "@/infrastructure/tauri/command";
 
-export type Provider = "github" | "gitlab";
+/** `gitlabServer` is a company's own GitLab, next to gitlab.com. */
+export type Provider = "github" | "gitlab" | "gitlabServer";
 
 const deviceCodeSchema = z.object({
   userCode: z.string(),
@@ -14,7 +15,15 @@ export type DeviceCode = z.infer<typeof deviceCodeSchema>;
 
 const pollSchema = z.enum(["pending", "slowDown", "authorized"]);
 
+const accountSchema = z.object({
+  username: z.string(),
+  name: z.string().nullable(),
+  avatarUrl: z.string().nullable(),
+});
+export type Account = z.infer<typeof accountSchema>;
+
 export interface AuthService {
+  account(provider: Provider): Promise<Account>;
   isSignedIn(provider: Provider): Promise<boolean>;
   start(provider: Provider): Promise<DeviceCode>;
   poll(provider: Provider): Promise<z.infer<typeof pollSchema>>;
@@ -24,6 +33,11 @@ export interface AuthService {
 }
 
 export const authService: AuthService = {
+  async account(provider) {
+    return accountSchema.parse(
+      await runCommand("get_account", { provider }),
+    );
+  },
   async isSignedIn(provider) {
     return z.boolean().parse(await runCommand("auth_status", { provider }));
   },

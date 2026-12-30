@@ -97,7 +97,9 @@ pub async fn get_pull_request(
     let config = provider_config(kind, &state).await?;
     let found = match kind {
         ProviderKind::GitHub => GitHub::new(config)?.detail(&repository, number).await?,
-        ProviderKind::GitLab => GitLab::new(config)?.detail(&repository, number).await?,
+        ProviderKind::GitLab | ProviderKind::GitLabServer => {
+            GitLab::new(config)?.detail(&repository, number).await?
+        }
     };
     Ok(DetailDto {
         summary: found.summary.into(),

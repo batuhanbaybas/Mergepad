@@ -28,7 +28,9 @@ pub async fn delete_branch(
     let config = provider_config(kind, &state).await?;
     match kind {
         ProviderKind::GitHub => run(&GitHub::new(config)?, &repository, &name, &seen_sha).await?,
-        ProviderKind::GitLab => run(&GitLab::new(config)?, &repository, &name, &seen_sha).await?,
+        ProviderKind::GitLab | ProviderKind::GitLabServer => {
+            run(&GitLab::new(config)?, &repository, &name, &seen_sha).await?
+        }
     }
     Ok(())
 }

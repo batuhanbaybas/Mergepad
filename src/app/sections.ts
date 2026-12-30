@@ -10,7 +10,7 @@ export const sectionIcons = {
   events: Activity,
 };
 
-export function sectionTitle(id: SectionId, provider: "github" | "gitlab") {
+export function sectionTitle(id: SectionId, provider: "github" | "gitlab" | "gitlabServer") {
   const titles = {
     pulls: `${provider === "github" ? "Pull" : "Merge"} requests`,
     commits: "Commits",

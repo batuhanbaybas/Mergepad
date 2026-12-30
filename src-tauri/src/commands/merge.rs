@@ -31,7 +31,7 @@ pub async fn merge_pull_request(
             let api = GitHub::new(config)?;
             api.merge(&repository, number, &head, method).await?
         }
-        ProviderKind::GitLab => {
+        ProviderKind::GitLab | ProviderKind::GitLabServer => {
             let api = GitLab::new(config)?;
             api.merge(&repository, number, &head, method).await?
         }
@@ -52,7 +52,9 @@ pub async fn close_pull_request(
     let config = provider_config(kind, &state).await?;
     match kind {
         ProviderKind::GitHub => GitHub::new(config)?.close(&repository, number).await?,
-        ProviderKind::GitLab => GitLab::new(config)?.close(&repository, number).await?,
+        ProviderKind::GitLab | ProviderKind::GitLabServer => {
+            GitLab::new(config)?.close(&repository, number).await?
+        }
     }
     Ok(())
 }

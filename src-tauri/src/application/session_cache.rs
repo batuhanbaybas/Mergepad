@@ -13,6 +13,13 @@ pub struct SessionCache {
     entries: Mutex<HashMap<ProviderKind, Option<Session>>>,
 }
 
+impl SessionCache {
+    /// Reads the store again next time, after the account's address changed.
+    pub async fn forget(&self, provider: ProviderKind) {
+        self.entries.lock().await.remove(&provider);
+    }
+}
+
 pub struct CachedStore<'a, S> {
     pub cache: &'a SessionCache,
     pub provider: ProviderKind,

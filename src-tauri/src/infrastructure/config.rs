@@ -2,6 +2,7 @@ use std::env;
 
 use reqwest::Url;
 
+use super::gitlab_server::ServerStore;
 pub use crate::domain::auth::Token;
 use crate::domain::error::ProviderError;
 use crate::domain::repository::ProviderKind;
@@ -37,47 +38,52 @@ pub fn load_env_file() {
     }
 }
 
-pub fn api_url(provider: ProviderKind) -> Result<Url, ProviderError> {
+pub fn api_url(provider: ProviderKind, servers: &ServerStore) -> Result<Url, ProviderError> {
     match provider {
         ProviderKind::GitHub => base_url("GITHUB_API_URL", GITHUB_API),
         ProviderKind::GitLab => gitlab_url(),
+        ProviderKind::GitLabServer => servers.url(),
     }
 }
 
-pub fn web_url(provider: ProviderKind) -> Result<Url, ProviderError> {
+pub fn web_url(provider: ProviderKind, servers: &ServerStore) -> Result<Url, ProviderError> {
     match provider {
         ProviderKind::GitHub => base_url("GITHUB_URL", GITHUB_WEB),
         ProviderKind::GitLab => gitlab_url(),
+        ProviderKind::GitLabServer => servers.url(),
     }
 }
 
-pub fn oauth(provider: ProviderKind) -> Result<OAuthConfig, ProviderError> {
-    let (variable, built_in, code_path, token_path, scope) = match provider {
-        ProviderKind::GitHub => (
-            "GITHUB_CLIENT_ID",
-            option_env!("GITHUB_CLIENT_ID"),
-            "login/device/code",
-            "login/oauth/access_token",
-            "repo",
-        ),
-        ProviderKind::GitLab => (
-            "GITLAB_CLIENT_ID",
-            option_env!("GITLAB_CLIENT_ID"),
-            "oauth/authorize_device",
-            "oauth/token",
-            "api",
-        ),
+pub fn oauth(provider: ProviderKind, servers: &ServerStore) -> Result<OAuthConfig, ProviderError> {
+    let (code_path, token_path, scope) = match provider {
+        ProviderKind::GitHub => ("login/device/code", "login/oauth/access_token", "repo"),
+        ProviderKind::GitLab | ProviderKind::GitLabServer => {
+            ("oauth/authorize_device", "oauth/token", "api")
+        }
     };
-    let client_id = read(variable)
-        .or_else(|| built_in.map(str::to_owned))
-        .ok_or(ProviderError::NotConfigured { variable })?;
+    let client_id = match provider {
+        ProviderKind::GitHub => from_env("GITHUB_CLIENT_ID", option_env!("GITHUB_CLIENT_ID"))?,
+        ProviderKind::GitLab => from_env("GITLAB_CLIENT_ID", option_env!("GITLAB_CLIENT_ID"))?,
+        ProviderKind::GitLabServer => {
+            let server = servers.get().ok_or(ProviderError::NotConfigured {
+                variable: "the GitLab server",
+            })?;
+            server.client_id
+        }
+    };
     Ok(OAuthConfig {
-        web_url: web_url(provider)?,
+        web_url: web_url(provider, servers)?,
         code_path,
         token_path,
         scope,
         client_id,
     })
+}
+
+fn from_env(variable: &'static str, built_in: Option<&str>) -> Result<String, ProviderError> {
+    read(variable)
+        .or_else(|| built_in.map(str::to_owned))
+        .ok_or(ProviderError::NotConfigured { variable })
 }
 
 fn gitlab_url() -> Result<Url, ProviderError> {
@@ -94,7 +100,7 @@ fn read(variable: &str) -> Option<String> {
 
 /// Requires HTTPS (HTTP only for loopback) and adds a trailing slash so
 /// that relative joins keep any sub-path.
-fn base_url(variable: &'static str, raw: &str) -> Result<Url, ProviderError> {
+pub(super) fn base_url(variable: &'static str, raw: &str) -> Result<Url, ProviderError> {
     let invalid = ProviderError::InvalidConfig { variable };
     let url =
         Url::parse(&format!("{}/", raw.trim_end_matches('/'))).map_err(|_| invalid.clone())?;

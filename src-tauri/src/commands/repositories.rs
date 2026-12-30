@@ -28,6 +28,7 @@ impl From<Repository> for RepositoryDto {
             provider: match repository.provider {
                 ProviderKind::GitHub => ProviderDto::GitHub,
                 ProviderKind::GitLab => ProviderDto::GitLab,
+                ProviderKind::GitLabServer => ProviderDto::GitLabServer,
             },
             host: repository.host,
             id: repository.id,
@@ -48,7 +49,15 @@ pub async fn list_repositories(
     let config = provider_config(kind, &state).await?;
     let repositories = match kind {
         ProviderKind::GitHub => list(&GitHub::new(config)?).await?,
-        ProviderKind::GitLab => list(&GitLab::new(config)?).await?,
+        ProviderKind::GitLab | ProviderKind::GitLabServer => list(&GitLab::new(config)?).await?,
     };
-    Ok(repositories.into_iter().map(RepositoryDto::from).collect())
+    // Both GitLabs share an adapter; only the caller knows which was asked.
+    Ok(repositories
+        .into_iter()
+        .map(|repository| Repository {
+            provider: kind,
+            ..repository
+        })
+        .map(RepositoryDto::from)
+        .collect())
 }

@@ -6,10 +6,9 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/atoms/tabs";
-import { AuthGate, useAuthStatus } from "@/features/auth";
+import { AuthGate, useAuthStatus, useProviders } from "@/features/auth";
 import { ConnectScreen } from "./ConnectScreen";
 import { ProviderRepositories } from "./ProviderRepositories";
-import { providers } from "./providers";
 import { RecentRepositories } from "./RecentRepositories";
 import { listRepositories } from "./repositoryService";
 import { repositoryKey } from "./selectionStore";
@@ -26,6 +25,9 @@ export function RepositoryPicker({ onContinue }: { onContinue: () => void }) {
   const client = useQueryClient();
   const github = useAuthStatus("github");
   const gitlab = useAuthStatus("gitlab");
+  const providers = useProviders();
+  // Only the company's GitLab may be connected.
+  const hasServer = providers.some((p) => p.id === "gitlabServer");
   // Another account may sign in next: forget this one's data and choice.
   function dropCache(provider: Provider) {
     client.removeQueries({ queryKey: ["repositories", provider] });
@@ -37,7 +39,7 @@ export function RepositoryPicker({ onContinue }: { onContinue: () => void }) {
   if (github.isPending || gitlab.isPending) {
     return <Skeleton className="m-4 h-40" />;
   }
-  if (!github.data && !gitlab.data) return <ConnectScreen />;
+  if (!github.data && !gitlab.data && !hasServer) return <ConnectScreen />;
 
   return (
     <div className="flex min-h-full w-full flex-col gap-4 p-3">

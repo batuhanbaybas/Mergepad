@@ -11,7 +11,7 @@ const methods: Record<MergeMethod, string> = {
 
 interface Props {
   action: "merge" | "close";
-  provider: "github" | "gitlab";
+  provider: "github" | "gitlab" | "gitlabServer";
   target: string;
   checksFailing: boolean;
   onConfirm: (method: MergeMethod) => Promise<void>;

@@ -1,4 +1,5 @@
 #[cfg(target_os = "macos")]
+mod account;
 pub mod app_nap;
 pub mod config;
 pub mod github;
@@ -27,6 +28,7 @@ mod gitlab_notes;
 mod gitlab_pulls;
 mod gitlab_pushes;
 mod gitlab_review;
+pub mod gitlab_server;
 mod gitlab_status;
 mod http;
 mod http_write;

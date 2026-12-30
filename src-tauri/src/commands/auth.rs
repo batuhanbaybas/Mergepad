@@ -12,6 +12,7 @@ use crate::application::session_cache::SessionCache;
 use crate::domain::auth::{OAuthClient, Poll, SessionStore, Token};
 use crate::domain::error::ProviderError;
 use crate::domain::repository::ProviderKind;
+use crate::infrastructure::gitlab_server::ServerStore;
 use crate::infrastructure::{config, oauth::DeviceFlow};
 
 #[derive(Default)]
@@ -20,6 +21,7 @@ pub struct AuthState {
     /// Serializes token refresh and sign-out.
     pub session: Mutex<()>,
     pub cache: SessionCache,
+    pub servers: ServerStore,
 }
 
 #[derive(Serialize)]
@@ -44,7 +46,7 @@ pub async fn auth_status(
     provider: ProviderDto,
     state: State<'_, AuthState>,
 ) -> Result<bool, CommandError> {
-    let store = session_store(provider.into(), &state.cache)?;
+    let store = session_store(provider.into(), &state)?;
     Ok(store.load().await?.is_some())
 }
 
@@ -54,7 +56,9 @@ pub async fn start_sign_in(
     state: State<'_, AuthState>,
 ) -> Result<DeviceCodeDto, CommandError> {
     let kind = ProviderKind::from(provider);
-    let code = DeviceFlow::new(config::oauth(kind)?)?.start().await?;
+    let code = DeviceFlow::new(config::oauth(kind, &state.servers)?)?
+        .start()
+        .await?;
     state.pending.lock().await.insert(kind, code.device_code);
     Ok(DeviceCodeDto {
         user_code: code.user_code,
@@ -72,11 +76,14 @@ pub async fn poll_sign_in(
     let kind = ProviderKind::from(provider);
     let code = state.pending.lock().await.get(&kind).cloned();
     let code = code.ok_or(ProviderError::CodeExpired)?;
-    match DeviceFlow::new(config::oauth(kind)?)?.poll(&code).await? {
+    match DeviceFlow::new(config::oauth(kind, &state.servers)?)?
+        .poll(&code)
+        .await?
+    {
         Poll::Pending => Ok(PollDto::Pending),
         Poll::SlowDown => Ok(PollDto::SlowDown),
         Poll::Authorized(session) => {
-            session_store(kind, &state.cache)?.save(&session).await?;
+            session_store(kind, &state)?.save(&session).await?;
             state.pending.lock().await.remove(&kind);
             Ok(PollDto::Authorized)
         }
@@ -91,5 +98,5 @@ pub async fn sign_out(
     let kind = ProviderKind::from(provider);
     let _guard = state.session.lock().await;
     state.pending.lock().await.remove(&kind);
-    Ok(session_store(kind, &state.cache)?.delete().await?)
+    Ok(session_store(kind, &state)?.delete().await?)
 }

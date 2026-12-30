@@ -29,7 +29,7 @@ pub async fn list_line_comments(
             let api = GitHub::new(config)?;
             api.line_comments(&repository, &target).await?
         }
-        ProviderKind::GitLab => {
+        ProviderKind::GitLab | ProviderKind::GitLabServer => {
             let api = GitLab::new(config)?;
             api.line_comments(&repository, &target).await?
         }
@@ -60,7 +60,7 @@ pub async fn add_line_comment(
             api.add_line_comment(&repository, &target, &anchor, &body)
                 .await?
         }
-        ProviderKind::GitLab => {
+        ProviderKind::GitLab | ProviderKind::GitLabServer => {
             let api = GitLab::new(config)?;
             api.add_line_comment(&repository, &target, &anchor, &body)
                 .await?

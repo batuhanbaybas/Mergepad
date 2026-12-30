@@ -56,7 +56,9 @@ pub async fn list_pull_requests(
     let config = provider_config(kind, &state).await?;
     let found = match kind {
         ProviderKind::GitHub => GitHub::new(config)?.list_open(&repository, page).await?,
-        ProviderKind::GitLab => GitLab::new(config)?.list_open(&repository, page).await?,
+        ProviderKind::GitLab | ProviderKind::GitLabServer => {
+            GitLab::new(config)?.list_open(&repository, page).await?
+        }
     };
     Ok(PageDto::from_page(found))
 }

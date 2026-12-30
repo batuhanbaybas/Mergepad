@@ -57,7 +57,9 @@ async fn collect(app: &AppHandle, watch: &Watch) -> Result<Collected, ProviderEr
     let tips = watch.tips.as_ref();
     match repository.provider {
         ProviderKind::GitHub => GitHub::new(config)?.collect(&target, from, tips).await,
-        ProviderKind::GitLab => GitLab::new(config)?.collect(&target, from, tips).await,
+        ProviderKind::GitLab | ProviderKind::GitLabServer => {
+            GitLab::new(config)?.collect(&target, from, tips).await
+        }
     }
 }
 

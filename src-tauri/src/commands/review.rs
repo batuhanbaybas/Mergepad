@@ -22,7 +22,7 @@ macro_rules! on_provider {
                 let $api = GitHub::new(config)?;
                 $call.await?
             }
-            ProviderKind::GitLab => {
+            ProviderKind::GitLab | ProviderKind::GitLabServer => {
                 let $api = GitLab::new(config)?;
                 $call.await?
             }

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/atoms/button";
+import { useProviders } from "@/features/auth";
 import { NotificationSettings } from "@/features/notifications";
 import {
   listRepositories,
@@ -7,17 +8,17 @@ import {
 } from "@/features/repositories";
 import { AccountsSection } from "./AccountsSection";
 
-/** A provider that is not signed in simply offers nothing. */
-async function loadAll() {
-  const results = await Promise.allSettled([
-    listRepositories("github"),
-    listRepositories("gitlab"),
-  ]);
-  return results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
-}
-
 export function SettingsPage() {
   const { recent, selected } = useRepositorySelection();
+  const providers = useProviders();
+
+  /** A provider that is not signed in simply offers nothing. */
+  async function loadAll() {
+    const results = await Promise.allSettled(
+      providers.map(({ id }) => listRepositories(id)),
+    );
+    return results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
+  }
 
   return (
     <div className="flex w-full flex-col gap-3 p-3">

@@ -7,7 +7,11 @@ import {
   SidebarTrigger,
 } from "@/components/ui/atoms/sidebar";
 import { TooltipProvider } from "@/components/ui/atoms/tooltip";
-import { ConnectProvider, useAuthStatus } from "@/features/auth";
+import {
+  ConnectProvider,
+  useAuthStatus,
+  useProviders,
+} from "@/features/auth";
 import {
   useRepositorySelection,
   type Repository,
@@ -50,13 +54,14 @@ function SignedIn(props: { repository: Repository; children: ReactNode }) {
   const independent = path === "/settings" || path === "/notifications";
   const status = useAuthStatus(provider);
   const client = useQueryClient();
+  const providers = useProviders();
   if (independent || status.data !== false) return props.children;
 
   return (
     <div className="mx-auto w-full max-w-md p-3">
       <ConnectProvider
         provider={provider}
-        title={provider === "github" ? "GitHub" : "GitLab"}
+        title={providers.find((p) => p.id === provider)?.title ?? "GitLab"}
         onSignedIn={() => void client.invalidateQueries()}
       />
     </div>

@@ -1,3 +1,4 @@
+pub mod account;
 pub mod auth;
 pub mod branches;
 pub mod comments;
@@ -16,4 +17,5 @@ pub mod pull_request_detail;
 pub mod pull_requests;
 pub mod repositories;
 pub mod review;
+pub mod server;
 mod session;

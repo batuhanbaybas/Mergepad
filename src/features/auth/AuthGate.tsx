@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/atoms/skeleton";
 import { errorMessage } from "@/shared/errors/commandError";
 import { authService, type AuthService, type Provider } from "./authService";
@@ -23,11 +23,17 @@ export function AuthGate(props: Props) {
   const client = useQueryClient();
   const queryKey = ["auth", provider];
   const status = useAuthStatus(provider, service);
+  const account = useQuery({
+    queryKey: ["account", provider],
+    queryFn: () => service.account(provider),
+    enabled: status.data === true,
+  });
   const signOut = useMutation({
     mutationFn: () => service.signOut(provider),
     onSuccess: () => {
       props.onSignOut?.();
       onSessionChange();
+      client.removeQueries({ queryKey: ["account", provider] });
       client.setQueryData(queryKey, false);
     },
   });
@@ -56,6 +62,7 @@ export function AuthGate(props: Props) {
       <SignOutBar
         provider={provider}
         title={title}
+        account={account.data}
         pending={signOut.isPending}
         error={signOut.error}
         onSignOut={() => signOut.mutate()}

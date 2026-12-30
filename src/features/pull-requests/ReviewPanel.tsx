@@ -11,7 +11,7 @@ const labels: Record<Verdict, string> = {
 };
 
 interface Props {
-  provider: "github" | "gitlab";
+  provider: "github" | "gitlab" | "gitlabServer";
   onSubmit: (verdict: Verdict, body: string) => Promise<void>;
   onClose: () => void;
 }

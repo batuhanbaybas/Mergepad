@@ -2,6 +2,7 @@ import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/atoms/button";
 import type { AuthService, Provider } from "./authService";
 
+// The company server is entered in the app, so it has nothing to set up here.
 const guides = {
   github: {
     url: "https://github.com/settings/applications/new",
@@ -11,12 +12,13 @@ const guides = {
   gitlab: {
     url: "https://gitlab.com/-/user_settings/applications",
     variable: "GITLAB_CLIENT_ID",
-    create: "Add an application with “Confidential” off and the “api” scope.",
+    create:
+      "Add an application: “Confidential” off, “Device authorization grant” on, only the “api” scope.",
   },
 };
 
 interface Props {
-  provider: Provider;
+  provider: Exclude<Provider, "gitlabServer">;
   title: string;
   service: AuthService;
 }

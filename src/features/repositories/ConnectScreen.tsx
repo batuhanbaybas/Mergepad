@@ -1,8 +1,12 @@
-import { ConnectProvider } from "@/features/auth";
-import { providers } from "./providers";
+import {
+  ConnectProvider,
+  GitLabServerForm,
+  useProviders,
+} from "@/features/auth";
 
 /** First run: no account yet, so offer both side by side. */
 export function ConnectScreen() {
+  const providers = useProviders();
   return (
     <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center gap-8 px-4 py-8">
       <header className="flex flex-col gap-2 text-center">
@@ -19,6 +23,7 @@ export function ConnectScreen() {
           <ConnectProvider key={id} provider={id} title={title} />
         ))}
       </div>
+      <GitLabServerForm onChange={() => {}} />
       <p className="text-center text-xs text-muted-foreground">
         You sign in on the provider's own page. Mergepad never sees your
         password.

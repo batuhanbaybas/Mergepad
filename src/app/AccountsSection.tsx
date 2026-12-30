@@ -1,19 +1,15 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { AuthGate } from "@/features/auth";
+import { AuthGate, GitLabServerForm, useProviders } from "@/features/auth";
 import {
   useRepositorySelection,
   type Provider,
 } from "@/features/repositories";
 
-const accounts: { id: Provider; title: string }[] = [
-  { id: "github", title: "GitHub" },
-  { id: "gitlab", title: "GitLab" },
-];
-
-/** Both providers side by side; either or both can be connected. */
+/** Every account side by side; any number can be connected. */
 export function AccountsSection() {
   const client = useQueryClient();
   const { forget } = useRepositorySelection();
+  const accounts = useProviders();
 
   // Cached data belongs to whoever was signed in before.
   function changed(provider: Provider) {
@@ -27,7 +23,7 @@ export function AccountsSection() {
     <section className="flex flex-col gap-3">
       <h2 className="text-sm font-semibold">Accounts</h2>
       <p className="text-sm text-muted-foreground">
-        Connect both to open and watch repositories from GitHub and GitLab.
+        Connect the accounts you open and watch repositories from.
       </p>
       <div className="grid items-start gap-3 lg:grid-cols-2">
         {accounts.map(({ id, title }) => (
@@ -41,6 +37,12 @@ export function AccountsSection() {
             {null}
           </AuthGate>
         ))}
+        <GitLabServerForm
+          onChange={() => {
+            changed("gitlabServer");
+            forget("gitlabServer");
+          }}
+        />
       </div>
     </section>
   );

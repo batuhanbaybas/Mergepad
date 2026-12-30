@@ -4,7 +4,7 @@ import { changedFileSchema } from "@/shared/diff/changedFile";
 import { pageSchema, type Page } from "@/shared/pagination/page";
 
 export interface HistoryTarget {
-  provider: "github" | "gitlab";
+  provider: "github" | "gitlab" | "gitlabServer";
   id: string;
   fullName: string;
 }

@@ -22,8 +22,10 @@ export function SignInCard({ provider, title, service, onSignedIn }: Props) {
     <Card className="gap-3 px-4 py-4">
       <div className="flex flex-wrap items-center gap-3">
         <ProviderMark provider={provider} />
-        <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-semibold">{title}</h2>
+        <div className="min-w-32 flex-1">
+          <h2 className="truncate text-sm font-semibold" title={title}>
+            {title}
+          </h2>
           <p className="text-xs text-muted-foreground">
             {signIn.code ? "Finish signing in below" : "Not connected"}
           </p>
@@ -34,7 +36,12 @@ export function SignInCard({ provider, title, service, onSignedIn }: Props) {
             disabled={signIn.starting}
             onClick={() => void signIn.start()}
           >
-            {signIn.starting ? "Connecting…" : `Sign in with ${title}`}
+            {signIn.starting
+              ? "Connecting…"
+              : // A server's address is already the card's title.
+                provider === "gitlabServer"
+                ? "Sign in"
+                : `Sign in with ${title}`}
           </Button>
         )}
       </div>
@@ -46,7 +53,7 @@ export function SignInCard({ provider, title, service, onSignedIn }: Props) {
           onCancel={signIn.cancel}
         />
       )}
-      {unavailable && (
+      {unavailable && provider !== "gitlabServer" && (
         <div className="border-t pt-3">
           <SetupHint provider={provider} title={title} service={service} />
         </div>

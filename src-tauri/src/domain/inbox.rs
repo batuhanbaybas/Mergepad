@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use super::activity::{Activity, ActivityKind, Heads, Tips};
 use super::error::ProviderError;
-use super::repository::Repository;
+use super::repository::{ProviderKind, Repository};
 
 /// A repository the user wants to hear about.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -68,6 +68,12 @@ impl Watch {
 }
 
 impl Inbox {
+    /// Drops everything about one provider.
+    pub fn forget(&mut self, provider: ProviderKind) {
+        self.watches.retain(|w| w.repository.provider != provider);
+        self.entries.retain(|e| e.repository.provider != provider);
+    }
+
     pub fn watch(&mut self, key: &str) -> Option<&mut Watch> {
         self.watches
             .iter_mut()
