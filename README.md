@@ -119,8 +119,8 @@ app.
 | `yarn tauri icon src-tauri/app-icon.svg` | Regenerate the app icons |
 
 The icon command also writes iOS and Android sizes, which this desktop app does
-not use. The version is set in `package.json`, `src-tauri/tauri.conf.json` and
-`src-tauri/Cargo.toml`; the sidebar shows the one in `tauri.conf.json`.
+not use. The app's version is set only in `package.json`: the sidebar and the packaged
+app both read it.
 
 ## Security
 

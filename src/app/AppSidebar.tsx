@@ -27,8 +27,8 @@ import {
   sectionIds,
   sectionTitle,
 } from "./sections";
-// The version the desktop app is built with.
-import { version } from "../../src-tauri/tauri.conf.json";
+// The app's one version number; the desktop build reads the same file.
+import { version } from "../../package.json";
 
 export function AppSidebar({ current }: { current: Repository }) {
   const { recent, open, remove } = useRepositorySelection();
