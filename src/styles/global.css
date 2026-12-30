@@ -7,66 +7,66 @@
 /* Design tokens (shadcn neutral). Components use these, never raw colors. */
 :root {
   color-scheme: light;
-  --radius: 0.5rem;
-  --background: oklch(1 0 0);
+  --radius: 0.75rem;
+  --background: #fafafa;
   --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
+  --card: #ffffff;
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.52 0 0);
+  --muted-foreground: #63636b;
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --ring: #3b82f6;
   --diff-added: oklch(0.6 0.15 150 / 18%);
   --diff-removed: oklch(0.6 0.2 27 / 18%);
   --diff-added-strong: oklch(0.6 0.15 150 / 38%);
   --diff-removed-strong: oklch(0.6 0.2 27 / 38%);
-  --sidebar: hsl(0 0% 98%);
+  --sidebar: #ffffff;
   --sidebar-foreground: hsl(240 5.3% 26.1%);
-  --sidebar-primary: hsl(240 5.9% 10%);
+  --sidebar-primary: #2563eb;
   --sidebar-primary-foreground: hsl(0 0% 98%);
-  --sidebar-accent: hsl(240 4.8% 95.9%);
-  --sidebar-accent-foreground: hsl(240 5.9% 10%);
-  --sidebar-border: hsl(220 13% 91%);
+  --sidebar-accent: #eff6ff;
+  --sidebar-accent-foreground: #1d4ed8;
+  --sidebar-border: #e4e4e7;
   --sidebar-ring: hsl(217.2 91.2% 59.8%);
 }
 
 :root.dark {
   color-scheme: dark;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --background: #0a0a0b;
+  --foreground: #f4f4f5;
+  --card: #141416;
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --popover: #141416;
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #26262a;
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
+  --muted: #1c1c1f;
+  --muted-foreground: #a1a1aa;
+  --accent: #1f1f23;
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --sidebar: hsl(240 5.9% 10%);
+  --border: #26262a;
+  --input: #2e2e33;
+  --ring: #3b82f6;
+  --sidebar: #111113;
   --sidebar-foreground: hsl(240 4.8% 95.9%);
-  --sidebar-primary: hsl(224.3 76.3% 48%);
+  --sidebar-primary: #3b82f6;
   --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(240 3.7% 15.9%);
-  --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
-  --sidebar-border: hsl(240 3.7% 15.9%);
+  --sidebar-accent: rgb(59 130 246 / 14%);
+  --sidebar-accent-foreground: #93c5fd;
+  --sidebar-border: #26262a;
   --sidebar-ring: hsl(217.2 91.2% 59.8%);
 }
 
@@ -117,6 +117,21 @@
 }
 
 @layer components {
+  /* The blue light at the top of the website's hero. */
+  .glow {
+    background-image: radial-gradient(
+      900px 420px at 50% -120px,
+      rgb(59 130 246 / 16%),
+      transparent 70%
+    );
+    background-repeat: no-repeat;
+  }
+
+  /* Cards that can be pressed light up like the website's. */
+  button[data-slot="card"]:hover,
+  [data-slot="card"]:has(> button:hover) {
+    border-color: rgb(59 130 246 / 70%);
+  }
   .markdown > * + * { @apply mt-3; }
   .markdown :is(h1, h2, h3, h4) { @apply font-semibold; }
   .markdown :is(h1, h2) { @apply text-base; }

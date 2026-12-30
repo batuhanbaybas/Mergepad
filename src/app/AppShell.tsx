@@ -46,19 +46,25 @@ function Screen() {
   // Settings belong to the app, not to a repository or its branches.
   if (path === "/settings") {
     return (
-      <div className="h-svh overflow-y-auto">
+      <div className="glow h-svh overflow-y-auto">
         <Outlet />
       </div>
     );
   }
-  if (!selected) return <Outlet />;
+  if (!selected) {
+    return (
+      <div className="glow min-h-svh">
+        <Outlet />
+      </div>
+    );
+  }
 
   return (
     <TooltipProvider>
       {/* The window itself never scrolls; only what is inside a screen does. */}
       <SidebarProvider className="h-svh overflow-hidden">
         <AppSidebar current={selected} />
-        <SidebarInset className="min-h-0 min-w-0 overflow-hidden">
+        <SidebarInset className="glow min-h-0 min-w-0 overflow-hidden">
           <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
             <SidebarTrigger />
             <span className="truncate text-sm text-muted-foreground">
