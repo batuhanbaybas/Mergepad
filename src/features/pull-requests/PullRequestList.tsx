@@ -3,6 +3,9 @@ import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/atoms/button";
 import { Card } from "@/components/ui/atoms/card";
 import { Skeleton } from "@/components/ui/atoms/skeleton";
+import { AuthorGroups } from "@/shared/grouping/AuthorGroups";
+import { GroupToggle } from "@/shared/grouping/GroupToggle";
+import { useGroupByAuthor } from "@/shared/grouping/useGroupByAuthor";
 import { errorMessage } from "@/shared/errors/commandError";
 import { Pager } from "@/shared/pagination/Pager";
 import { PullRequestRow } from "./PullRequestRow";
@@ -26,16 +29,31 @@ export function PullRequestList(props: Props) {
   });
   const noun = repository.provider === "github" ? "pull" : "merge";
 
+  const [grouped, setGrouped] = useGroupByAuthor();
+
   if (query.isPending) return <Skeleton className="h-40 w-full" />;
+
+  const items = query.data?.items ?? [];
+  const row = (pullRequest: (typeof items)[number]) => (
+    <PullRequestRow
+      key={pullRequest.number}
+      pullRequest={pullRequest}
+      prefix={repository.provider === "github" ? "#" : "!"}
+      onOpen={onOpen}
+    />
+  );
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>
+      <div className="flex flex-wrap items-center justify-end gap-2 text-sm text-muted-foreground">
+        <span className="mr-auto">
           Open {noun} requests
           {query.dataUpdatedAt > 0 &&
             ` · ${new Date(query.dataUpdatedAt).toLocaleTimeString()}`}
         </span>
+        {items.length > 0 && (
+          <GroupToggle grouped={grouped} onChange={setGrouped} />
+        )}
         <Button
           type="button"
           variant="ghost"
@@ -57,19 +75,19 @@ export function PullRequestList(props: Props) {
           No open {noun} requests.
         </Card>
       )}
-      {query.data && query.data.items.length > 0 && (
-        <Card className="overflow-hidden py-0">
-          <ul className="divide-y">
-            {query.data.items.map((pullRequest) => (
-              <PullRequestRow
-                key={pullRequest.number}
-                pullRequest={pullRequest}
-                prefix={repository.provider === "github" ? "#" : "!"}
-                onOpen={onOpen}
-              />
-            ))}
-          </ul>
-        </Card>
+      {grouped ? (
+        <AuthorGroups
+          items={items}
+          noun="request"
+          authorOf={(pullRequest) => ({ name: pullRequest.author })}
+          renderRow={row}
+        />
+      ) : (
+        items.length > 0 && (
+          <Card className="overflow-hidden py-0">
+            <ul className="divide-y">{items.map(row)}</ul>
+          </Card>
+        )
       )}
       <Pager
         page={page}
