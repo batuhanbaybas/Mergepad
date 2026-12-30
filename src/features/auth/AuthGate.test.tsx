@@ -112,7 +112,7 @@ describe("AuthGate", () => {
         start: () =>
           Promise.reject({
             kind: "notConfigured",
-            variable: "GITHUB_CLIENT_ID",
+            variable: "OAUTH_GITHUB_CLIENT_ID",
           }),
         open,
       }),

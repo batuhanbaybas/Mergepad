@@ -1,6 +1,10 @@
 /// Embeds the public OAuth settings from `.env` so packaged builds have them.
 /// Only these names are ever copied; secrets are never embedded.
-const PUBLIC: [&str; 3] = ["GITHUB_CLIENT_ID", "GITLAB_CLIENT_ID", "GITLAB_BASE_URL"];
+const PUBLIC: [&str; 3] = [
+    "OAUTH_GITHUB_CLIENT_ID",
+    "OAUTH_GITLAB_CLIENT_ID",
+    "GITLAB_BASE_URL",
+];
 
 fn main() {
     println!("cargo:rerun-if-changed=../.env");

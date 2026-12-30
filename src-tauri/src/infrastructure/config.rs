@@ -62,8 +62,14 @@ pub fn oauth(provider: ProviderKind, servers: &ServerStore) -> Result<OAuthConfi
         }
     };
     let client_id = match provider {
-        ProviderKind::GitHub => from_env("GITHUB_CLIENT_ID", option_env!("GITHUB_CLIENT_ID"))?,
-        ProviderKind::GitLab => from_env("GITLAB_CLIENT_ID", option_env!("GITLAB_CLIENT_ID"))?,
+        ProviderKind::GitHub => from_env(
+            "OAUTH_GITHUB_CLIENT_ID",
+            option_env!("OAUTH_GITHUB_CLIENT_ID"),
+        )?,
+        ProviderKind::GitLab => from_env(
+            "OAUTH_GITLAB_CLIENT_ID",
+            option_env!("OAUTH_GITLAB_CLIENT_ID"),
+        )?,
         ProviderKind::GitLabServer => {
             let server = servers.get().ok_or(ProviderError::NotConfigured {
                 variable: "the GitLab server",

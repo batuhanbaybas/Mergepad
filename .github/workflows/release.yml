@@ -54,8 +54,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Public OAuth application IDs, embedded so sign-in works. No secrets.
-          GITHUB_CLIENT_ID: ${{ vars.OAUTH_GITHUB_CLIENT_ID }}
-          GITLAB_CLIENT_ID: ${{ vars.OAUTH_GITLAB_CLIENT_ID }}
+          OAUTH_GITHUB_CLIENT_ID: ${{ vars.OAUTH_GITHUB_CLIENT_ID }}
+          OAUTH_GITLAB_CLIENT_ID: ${{ vars.OAUTH_GITLAB_CLIENT_ID }}
           # Ad-hoc signature: without any, Apple Silicon refuses to open it.
           APPLE_SIGNING_IDENTITY: "-"
         with:

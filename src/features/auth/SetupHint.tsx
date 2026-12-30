@@ -6,12 +6,12 @@ import type { AuthService, Provider } from "./authService";
 const guides = {
   github: {
     url: "https://github.com/settings/applications/new",
-    variable: "GITHUB_CLIENT_ID",
+    variable: "OAUTH_GITHUB_CLIENT_ID",
     create: "Create an OAuth App and check “Enable Device Flow”.",
   },
   gitlab: {
     url: "https://gitlab.com/-/user_settings/applications",
-    variable: "GITLAB_CLIENT_ID",
+    variable: "OAUTH_GITLAB_CLIENT_ID",
     create:
       "Add an application: “Confidential” off, “Device authorization grant” on, only the “api” scope.",
   },
