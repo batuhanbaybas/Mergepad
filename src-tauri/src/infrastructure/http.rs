@@ -27,11 +27,24 @@ pub async fn get_all_pages<T: DeserializeOwned>(
     first: Url,
     headers: &HeaderMap,
 ) -> Result<Vec<T>, ProviderError> {
+    match get_pages(client, first, headers, MAX_PAGES).await? {
+        (items, false) => Ok(items),
+        (_, true) => Err(ProviderError::InvalidResponse),
+    }
+}
+
+/// At most `limit` pages, and whether the provider has more.
+pub async fn get_pages<T: DeserializeOwned>(
+    client: &Client,
+    first: Url,
+    headers: &HeaderMap,
+    limit: usize,
+) -> Result<(Vec<T>, bool), ProviderError> {
     let mut items = Vec::new();
     let mut next = Some(first.clone());
-    for _ in 0..MAX_PAGES {
+    for _ in 0..limit {
         let Some(url) = next.take() else {
-            return Ok(items);
+            break;
         };
         let response = get_with_retry(client, url, headers).await?;
         next = next_page(response.headers(), &first)?;
@@ -41,10 +54,7 @@ pub async fn get_all_pages<T: DeserializeOwned>(
             .map_err(|_| ProviderError::InvalidResponse)?;
         items.extend(page);
     }
-    match next {
-        None => Ok(items),
-        Some(_) => Err(ProviderError::InvalidResponse),
-    }
+    Ok((items, next.is_some()))
 }
 
 /// Just the requested page, and whether the provider says there is another.

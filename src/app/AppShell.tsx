@@ -68,7 +68,7 @@ function Screen() {
           <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
             <SidebarTrigger />
             <span className="truncate text-sm text-muted-foreground">
-              {selected.fullName}
+              {path === "/overview" ? "All repositories" : selected.fullName}
             </span>
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto">
@@ -87,7 +87,7 @@ function SignedIn(props: { repository: Repository; children: ReactNode }) {
   const { provider } = props.repository;
   const path = useRouterState({ select: (s) => s.location.pathname });
   // Shows more than the current repository.
-  const independent = path === "/notifications";
+  const independent = path === "/notifications" || path === "/overview";
   const status = useAuthStatus(provider);
   const client = useQueryClient();
   const providers = useProviders();

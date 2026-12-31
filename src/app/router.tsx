@@ -11,6 +11,7 @@ import {
 import { AppShell } from "./AppShell";
 import { CommitPage } from "./CommitPage";
 import { NotificationsPage } from "./NotificationsPage";
+import { OverviewPage } from "./OverviewPage";
 import { SettingsPage } from "./SettingsPage";
 import { PullRequestPage } from "./PullRequestPage";
 import { PullRequestsPage } from "./PullRequestsPage";
@@ -89,6 +90,12 @@ const notificationsRoute = createRoute({
   component: NotificationsPage,
 });
 
+const overviewRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/overview",
+  component: OverviewPage,
+});
+
 const settingsSections = ["accounts", "notifications", "appearance"] as const;
 type SettingsSection = (typeof settingsSections)[number];
 
@@ -104,6 +111,7 @@ const settingsRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   notificationsRoute,
+  overviewRoute,
   settingsRoute,
   commitRoute,
   indexRoute,

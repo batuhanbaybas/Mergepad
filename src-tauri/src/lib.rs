@@ -53,6 +53,7 @@ pub fn run() {
             commands::review::add_comment,
             commands::review::submit_review,
             commands::branches::delete_branch,
+            commands::overview::get_repository_overview,
             commands::inbox::get_inbox,
             commands::inbox::set_watch,
             commands::inbox::mark_read,
