@@ -14,6 +14,8 @@ interface Props {
   number: number;
   load?: typeof getPullRequest;
   onEnded?: (outcome: Outcome) => void;
+  /** After a verdict was given. */
+  onReviewed?: () => void;
 }
 
 export function PullRequestDetailView(props: Props) {
@@ -67,6 +69,7 @@ export function PullRequestDetailView(props: Props) {
           repository={repository}
           detail={query.data}
           onEnded={props.onEnded}
+          onReviewed={props.onReviewed}
         />}
     </div>
   );

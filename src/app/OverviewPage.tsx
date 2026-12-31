@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/atoms/skeleton";
 import { useInbox } from "@/features/notifications";
 import { OverviewView, type Target } from "@/features/overview";
 import { useRepositorySelection } from "@/features/repositories";
-import { overviewTargets, unreadMentions } from "./overviewData";
+import { latestActivity, overviewTargets, unreadMentions } from "./overviewData";
 
 export function OverviewPage() {
   const navigate = useNavigate();
@@ -27,6 +27,7 @@ export function OverviewPage() {
   return (
     <div className="mx-auto w-full max-w-5xl p-4 md:p-6">
       <OverviewView
+        activity={latestActivity(query.data?.entries ?? [])}
         targets={overviewTargets(query.data?.watches ?? [], recent)}
         mentions={unreadMentions(query.data?.entries ?? [])}
         onOpenRepository={({ repository }) => {

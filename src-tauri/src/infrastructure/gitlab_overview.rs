@@ -3,12 +3,15 @@ use serde::Deserialize;
 use super::gitlab::GitLab;
 use super::http;
 use crate::domain::error::ProviderError;
-use crate::domain::overview::{OPEN_PAGES, OWN_CHECKED, Overview, OverviewSource, Reason, Waiting};
+use crate::domain::overview::{
+    OPEN_PAGES, OWN_CHECKED, OpenRequest, Other, Overview, OverviewSource, Reason, Waiting,
+};
 use crate::domain::pull_request::RepositoryRef;
 
 #[derive(Deserialize)]
 struct User {
     username: String,
+    avatar_url: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -17,6 +20,10 @@ struct MergeRequest {
     title: String,
     author: User,
     updated_at: String,
+    #[serde(default)]
+    draft: bool,
+    source_branch: String,
+    target_branch: String,
     #[serde(default)]
     reviewers: Vec<User>,
 }
@@ -63,41 +70,42 @@ impl OverviewSource for GitLab {
         };
         let is_me = |who: &User| who.username.eq_ignore_ascii_case(&me.username);
         let mut own = 0;
-        for request in open {
-            let reason = if request.reviewers.iter().any(is_me) {
+        for merge in open {
+            let mine = is_me(&merge.author);
+            let reason = if merge.reviewers.iter().any(is_me) {
                 // A reviewer stays listed after reviewing.
-                let states = self.reviewers(&project, request.iid).await?;
+                let states = self.reviewers(&project, merge.iid).await?;
                 let done = states.is_some_and(|all| {
                     all.iter().any(|r| {
                         is_me(&r.user)
                             && !matches!(r.state.as_str(), "unreviewed" | "review_started")
                     })
                 });
-                if done {
-                    continue;
-                }
-                Reason::ReviewRequested
-            } else if is_me(&request.author) && !request.reviewers.is_empty() {
+                (!done).then_some(Reason::ReviewRequested)
+            } else if mine && !merge.reviewers.is_empty() && own < OWN_CHECKED {
                 own += 1;
-                if own > OWN_CHECKED {
-                    found.unchecked += 1;
-                    continue;
-                }
-                let states = self.reviewers(&project, request.iid).await?;
-                if !states.is_some_and(|all| all.iter().any(|r| r.state == "requested_changes")) {
-                    continue;
-                }
-                Reason::ChangesRequested
+                let states = self.reviewers(&project, merge.iid).await?;
+                states
+                    .is_some_and(|all| all.iter().any(|r| r.state == "requested_changes"))
+                    .then_some(Reason::ChangesRequested)
             } else {
-                continue;
+                found.unchecked += u64::from(mine && !merge.reviewers.is_empty());
+                None
             };
-            found.waiting.push(Waiting {
-                number: request.iid,
-                title: request.title,
-                author: request.author.username,
-                updated_at: request.updated_at,
-                reason,
-            });
+            let request = OpenRequest {
+                number: merge.iid,
+                title: merge.title,
+                author: merge.author.username,
+                avatar_url: merge.author.avatar_url,
+                updated_at: merge.updated_at,
+                source_branch: merge.source_branch,
+                target_branch: merge.target_branch,
+                is_draft: merge.draft,
+            };
+            match reason {
+                Some(reason) => found.waiting.push(Waiting { request, reason }),
+                None => found.others.push(Other { request, mine }),
+            }
         }
         Ok(found)
     }
