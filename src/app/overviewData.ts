@@ -32,3 +32,13 @@ export function unreadMentions(entries: Entry[]): Mention[] {
       at: activity.at,
     }));
 }
+
+/** When something last happened in each repository, in Unix seconds. */
+export function latestActivity(entries: Entry[]): Map<string, number> {
+  const latest = new Map<string, number>();
+  for (const { repository, activity } of entries) {
+    const key = repositoryKey(repository);
+    latest.set(key, Math.max(latest.get(key) ?? 0, activity.at));
+  }
+  return latest;
+}

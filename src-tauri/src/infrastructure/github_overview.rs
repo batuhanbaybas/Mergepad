@@ -6,15 +6,34 @@ use super::github::GitHub;
 use super::github_activity::Login;
 use super::http;
 use crate::domain::error::ProviderError;
-use crate::domain::overview::{OPEN_PAGES, OWN_CHECKED, Overview, OverviewSource, Reason, Waiting};
+use crate::domain::overview::{
+    OPEN_PAGES, OWN_CHECKED, OpenRequest, Other, Overview, OverviewSource, Reason, Waiting,
+};
 use crate::domain::pull_request::RepositoryRef;
+
+#[derive(Deserialize)]
+struct Author {
+    login: String,
+    avatar_url: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct Branch {
+    #[serde(rename = "ref")]
+    name: String,
+}
 
 #[derive(Deserialize)]
 struct OpenPull {
     number: u64,
     title: String,
-    user: Option<Login>,
+    /// `null` for deleted accounts.
+    user: Option<Author>,
     updated_at: String,
+    head: Branch,
+    base: Branch,
+    #[serde(default)]
+    draft: bool,
     #[serde(default)]
     requested_reviewers: Vec<Login>,
 }
@@ -63,31 +82,39 @@ impl OverviewSource for GitHub {
         let is_me = |who: &Login| who.login.eq_ignore_ascii_case(&me.login);
         let mut own = 0;
         for pull in open {
+            let mine = pull
+                .user
+                .as_ref()
+                .is_some_and(|u| u.login.eq_ignore_ascii_case(&me.login));
             let reason = if pull.requested_reviewers.iter().any(is_me) {
-                Reason::ReviewRequested
-            } else if pull.user.as_ref().is_some_and(is_me) {
+                Some(Reason::ReviewRequested)
+            } else if mine && own < OWN_CHECKED {
                 own += 1;
-                if own > OWN_CHECKED {
-                    found.unchecked += 1;
-                    continue;
-                }
                 let path = format!("{repo}/pulls/{}/reviews?per_page=100", pull.number);
                 let reviews: Vec<Review> =
                     http::get_all_pages(client, self.url(&path)?, &headers).await?;
-                if !blocked(reviews, &pull.requested_reviewers) {
-                    continue;
-                }
-                Reason::ChangesRequested
+                blocked(reviews, &pull.requested_reviewers).then_some(Reason::ChangesRequested)
             } else {
-                continue;
+                found.unchecked += u64::from(mine);
+                None
             };
-            found.waiting.push(Waiting {
+            let (author, avatar_url) = pull
+                .user
+                .map_or_else(|| ("ghost".to_owned(), None), |u| (u.login, u.avatar_url));
+            let request = OpenRequest {
                 number: pull.number,
                 title: pull.title,
-                author: pull.user.map(|u| u.login).unwrap_or_default(),
+                author,
+                avatar_url,
                 updated_at: pull.updated_at,
-                reason,
-            });
+                source_branch: pull.head.name,
+                target_branch: pull.base.name,
+                is_draft: pull.draft,
+            };
+            match reason {
+                Some(reason) => found.waiting.push(Waiting { request, reason }),
+                None => found.others.push(Other { request, mine }),
+            }
         }
         Ok(found)
     }

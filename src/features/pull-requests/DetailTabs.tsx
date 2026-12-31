@@ -22,9 +22,11 @@ interface Props {
   repository: ReviewRepository;
   detail: PullRequestDetail;
   onEnded?: (outcome: Outcome) => void;
+  onReviewed?: () => void;
 }
 
-export function DetailTabs({ repository, detail, onEnded }: Props) {
+export function DetailTabs(props: Props) {
+  const { repository, detail, onEnded, onReviewed } = props;
   const { description, files, comments, summary, diffRefs } = detail;
   const review = useLineReview(repository, {
     type: "pullRequest",
@@ -54,6 +56,8 @@ export function DetailTabs({ repository, detail, onEnded }: Props) {
     if (!diffRefs) throw { kind: "rejected" };
     const { head } = diffRefs;
     await reviewService.submit(repository, summary.number, head, verdict, body);
+    // A comment leaves the review still asked for.
+    if (verdict !== "comment") onReviewed?.();
     await refresh();
   }
 

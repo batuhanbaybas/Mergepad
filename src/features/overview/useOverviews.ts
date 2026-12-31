@@ -20,6 +20,9 @@ export function useOverviews(
       ],
       queryFn: () => service.load(repository),
       staleTime: FRESH_MS,
+      // What no notification tells still arrives while the screen is open.
+      refetchInterval: FRESH_MS,
+      refetchOnWindowFocus: true,
       // Kept while elsewhere in the app: asking again costs requests.
       gcTime: Infinity,
     })),

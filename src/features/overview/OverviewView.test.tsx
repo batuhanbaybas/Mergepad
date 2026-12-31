@@ -28,6 +28,19 @@ const summaries: Record<string, Overview> = {
     open: 7,
     more: false,
     unchecked: 0,
+    others: [
+      {
+        number: 7,
+        title: "Bump the version",
+        author: "me",
+        updatedAt: "2026-12-29T00:00:00Z",
+        mine: true,
+        avatarUrl: null,
+        sourceBranch: "fix",
+        targetBranch: "main",
+        isDraft: false,
+      },
+    ],
     waiting: [
       {
         number: 42,
@@ -35,10 +48,14 @@ const summaries: Record<string, Overview> = {
         author: "ada",
         updatedAt: "2026-12-30T00:00:00Z",
         reason: "reviewRequested",
+        avatarUrl: null,
+        sourceBranch: "fix",
+        targetBranch: "main",
+        isDraft: false,
       },
     ],
   },
-  docs: { open: 2, more: false, unchecked: 0, waiting: [] },
+  docs: { open: 2, more: false, unchecked: 0, waiting: [], others: [] },
 };
 
 function show(onOpenRequest = vi.fn()) {
@@ -76,6 +93,16 @@ describe("OverviewView", () => {
       42,
     );
     expect(screen.getByText("1 thing needs you")).toBeTruthy();
+  });
+
+  it("lists the other open requests and opens them", async () => {
+    const onOpenRequest = vi.fn();
+    show(onOpenRequest);
+    fireEvent.click(await screen.findByText("Bump the version"));
+    expect(onOpenRequest).toHaveBeenCalledWith(
+      expect.objectContaining({ repository: targets[0].repository }),
+      7,
+    );
   });
 
   it("does not call a repository it could not read clear", async () => {

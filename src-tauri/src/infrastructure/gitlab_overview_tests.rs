@@ -16,7 +16,8 @@ async fn serve(server: &MockServer, at: &str, body: Value) {
 fn request(iid: u64, author: &str, reviewers: &[&str]) -> Value {
     let reviewers: Vec<Value> = reviewers.iter().map(|r| json!({ "username": r })).collect();
     json!({"iid": iid, "title": "T", "author": {"username": author},
-           "updated_at": "2026-12-01T00:00:00Z", "reviewers": reviewers})
+           "updated_at": "2026-12-01T00:00:00Z", "source_branch": "fix",
+           "target_branch": "main", "reviewers": reviewers})
 }
 
 fn state(who: &str, state: &str) -> Value {
@@ -49,7 +50,11 @@ async fn skips_what_the_user_already_reviewed() {
     let repository = RepositoryRef::new("7", "acme/api").unwrap();
     let found = adapter.overview(&repository).await.unwrap();
 
-    let waiting: Vec<_> = found.waiting.iter().map(|w| (w.number, w.reason)).collect();
+    let waiting: Vec<_> = found
+        .waiting
+        .iter()
+        .map(|w| (w.request.number, w.reason))
+        .collect();
     assert_eq!(
         waiting,
         [
@@ -58,4 +63,6 @@ async fn skips_what_the_user_already_reviewed() {
             (4, Reason::ReviewRequested)
         ]
     );
+    let others: Vec<_> = found.others.iter().map(|o| o.request.number).collect();
+    assert_eq!(others, [2]);
 }

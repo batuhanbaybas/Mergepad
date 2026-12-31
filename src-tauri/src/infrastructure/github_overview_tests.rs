@@ -16,7 +16,8 @@ async fn serve(server: &MockServer, at: &str, body: Value) {
 fn pull(number: u64, author: &str, reviewers: &[&str]) -> Value {
     let reviewers: Vec<Value> = reviewers.iter().map(|r| json!({ "login": r })).collect();
     json!({"number": number, "title": "T", "user": {"login": author},
-           "updated_at": "2026-12-01T00:00:00Z", "requested_reviewers": reviewers})
+           "updated_at": "2026-12-01T00:00:00Z",
+           "head": {"ref": "fix"}, "base": {"ref": "main"}, "requested_reviewers": reviewers})
 }
 
 fn review(who: &str, state: &str) -> Value {
@@ -61,11 +62,21 @@ async fn finds_what_waits_for_the_user() {
 
     let found = read(&server).await.unwrap();
     assert_eq!(found.open, 5);
-    let waiting: Vec<_> = found.waiting.iter().map(|w| (w.number, w.reason)).collect();
+    let waiting: Vec<_> = found
+        .waiting
+        .iter()
+        .map(|w| (w.request.number, w.reason))
+        .collect();
     assert_eq!(
         waiting,
         [(1, Reason::ReviewRequested), (2, Reason::ChangesRequested)]
     );
+    let others: Vec<_> = found
+        .others
+        .iter()
+        .map(|o| (o.request.number, o.mine))
+        .collect();
+    assert_eq!(others, [(3, true), (4, true), (5, false)]);
 }
 
 #[tokio::test]

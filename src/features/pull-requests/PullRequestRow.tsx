@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/atoms/badge";
+import { BranchRoute } from "@/shared/branches/BranchRoute";
 import { RelativeTime } from "@/shared/format/RelativeTime";
 import type { PullRequest } from "./types";
 
@@ -39,10 +40,15 @@ export function PullRequestRow({ pullRequest, prefix, me, onOpen }: Props) {
             {number} by {author} · updated{" "}
             <RelativeTime value={pullRequest.updatedAt} />
           </span>
-          <span className="truncate text-xs text-muted-foreground">
-            {pullRequest.sourceBranch} → {pullRequest.targetBranch}
-            {reviewers.length > 0 && ` · review: ${reviewers.join(", ")}`}
-          </span>
+          <BranchRoute
+            source={pullRequest.sourceBranch}
+            target={pullRequest.targetBranch}
+          />
+          {reviewers.length > 0 && (
+            <span className="truncate text-xs text-muted-foreground">
+              review: {reviewers.join(", ")}
+            </span>
+          )}
         </span>
         <ChevronRight className="mt-1 size-4 shrink-0 text-muted-foreground" />
       </button>
