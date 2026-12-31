@@ -38,7 +38,7 @@ the same window.
 - **Secrets stay on your Mac.** Tokens are kept in the macOS Keychain.
 
 > [!NOTE]
-> Mergepad is in early development (version 0.7.0).
+> Mergepad is in early development (version 0.8.5).
 
 ## Contents
 
