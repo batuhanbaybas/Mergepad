@@ -12,6 +12,7 @@ pub mod inbox_state;
 pub mod inbox_sync;
 pub mod merge;
 pub mod merge_status;
+pub mod overview;
 pub mod page_dto;
 pub mod provider;
 pub mod pull_request_detail;

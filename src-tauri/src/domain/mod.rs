@@ -9,6 +9,7 @@ pub mod inbox;
 pub mod line_comment;
 pub mod merge;
 pub mod merge_status;
+pub mod overview;
 pub mod page;
 pub mod provider;
 pub mod pull_request;

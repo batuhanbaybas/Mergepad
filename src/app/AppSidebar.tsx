@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { Bell, Settings } from "lucide-react";
+import { Bell, LayoutDashboard, Settings } from "lucide-react";
 import { useInbox } from "@/features/notifications";
 import {
   Sidebar,
@@ -36,7 +36,7 @@ export function AppSidebar({ current }: { current: Repository }) {
   const { pathname, search } = useLocation();
   const tab = "tab" in search ? String(search.tab) : undefined;
   const { unread } = useInbox();
-  const apart = pathname === "/notifications" || pathname === "/settings";
+  const apart = ["/notifications", "/overview", "/settings"].includes(pathname);
   const active = apart ? undefined : activeSection(pathname, tab);
 
   // Detail screens and branch filters belong to the repository being left.
@@ -104,6 +104,19 @@ export function AppSidebar({ current }: { current: Repository }) {
                     {unread > 99 ? "99+" : unread}
                   </SidebarMenuBadge>
                 )}
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === "/overview"}
+                  tooltip="Overview"
+                  className="h-9"
+                >
+                  <Link to="/overview">
+                    <LayoutDashboard />
+                    <span>Overview</span>
+                  </Link>
+                </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>

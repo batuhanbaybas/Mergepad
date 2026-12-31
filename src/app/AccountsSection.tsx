@@ -13,7 +13,7 @@ export function AccountsSection() {
 
   // Cached data belongs to whoever was signed in before.
   function changed(provider: Provider) {
-    for (const data of ["repositories", "pullRequests", "history", "comments"]) {
+    for (const data of ["repositories", "pullRequests", "history", "comments", "overview"]) {
       client.removeQueries({ queryKey: [data, provider] });
     }
     client.removeQueries({ queryKey: ["repositories", "all"] });

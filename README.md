@@ -92,6 +92,15 @@ Then open Mergepad and sign in with GitHub or GitLab.
 - Work on one repository at a time: search them all, jump between recent ones,
   and reopen the last one on launch
 
+### Overview
+
+- See every repository you watch or opened lately on one screen: reviews asked of
+  you, your requests with changes requested, unread mentions and open counts
+- Click through to the request or the repository; each one says how fresh it is
+- Read when you open the screen, at most every five minutes, or on **Refresh**.
+  Mentions need notifications on; on GitHub, requests made to a team are not
+  counted
+
 ### Code review
 
 - Read the description, changed files with diffs, and comments

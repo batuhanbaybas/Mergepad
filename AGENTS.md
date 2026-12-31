@@ -20,6 +20,7 @@ This is a Tauri 2 desktop application for consolidating GitHub and GitLab pull/m
 
 ## Product invariants
 - Exactly one repository is selected at a time; the user sees that repository's pull/merge requests.
+- Overview and Notifications are the only screens that span repositories. Overview is a read-only summary; opening anything from it selects that repository.
 - Never silently lose an activity event. Synchronization must be resumable and idempotent.
 - Webhooks cannot directly reach a desktop app that is offline or behind NAT. Use provider APIs/polling for desktop reconciliation; use a cloud relay only if explicitly implemented.
 - Distinguish review requests, mentions, requested changes, new commits, approvals, merges, closures, and assignment changes.
