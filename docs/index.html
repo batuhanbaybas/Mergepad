@@ -58,6 +58,7 @@
   .feature ul { list-style:none; padding:0; margin-top:16px; }
   .feature li { margin:8px 0; padding-left:22px; position:relative; }
   .feature li::before { content:"✓"; position:absolute; left:0; color:var(--blue); }
+  @media (min-width:761px) { .feature.reverse { grid-template-columns:1.7fr 1fr; } .feature.reverse > .window { order:-1; } }
   .center { text-align:center; }
   .card { transition:transform .15s, border-color .15s; }
   .card:hover { transform:translateY(-3px); border-color:#3f3f46; }
@@ -126,6 +127,22 @@
     <img src="images/pull-requests.jpg" alt="Open pull requests, with those waiting for your review marked">
   </div>
   <p class="note center">Screens are shown with sample data.</p>
+
+  <section class="feature reverse">
+    <div>
+      <h2>Every repository at a glance</h2>
+      <p>Overview shows what waits for you, without switching between projects.</p>
+      <ul>
+        <li>Reviews to do, requested changes and unread mentions</li>
+        <li>Which project, who opened it, and from which branch into which</li>
+        <li>One click to the pull or merge request</li>
+      </ul>
+    </div>
+    <div class="window">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <img src="images/overview.jpg" alt="Overview of three repositories: two reviews to do and one request with changes requested">
+    </div>
+  </section>
 
   <section class="feature">
     <div>
