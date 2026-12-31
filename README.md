@@ -29,8 +29,8 @@ get told what needs you, then review it without leaving.
 ## Why Mergepad
 
 Review requests get buried in email and browser tabs. Mergepad keeps what
-happened in the repositories you choose in one list, and lets you act on it in
-the same window.
+happened in the repositories you choose in one list, shows what waits for you
+across all of them on one screen, and lets you act on it in the same window.
 
 - **No Mergepad server.** The app talks to GitHub and GitLab directly.
 - **You stay in control.** Nothing is commented, approved, merged or deleted
@@ -90,13 +90,17 @@ Then open Mergepad and sign in with GitHub or GitLab.
 - Add your company's own GitLab in **Settings** and use it next to gitlab.com
   (GitLab 17.9 or newer is recommended)
 - Work on one repository at a time: search them all, jump between recent ones,
-  and reopen the last one on launch
+  and reopen the last one on launch. Only Overview and Notifications span them
 
 ### Overview
+
+<img src="docs/images/overview.jpg" alt="Overview of three repositories: two reviews to do and one request with changes requested" width="860">
 
 - See every repository you watch or opened lately on one screen: reviews asked of
   you, your requests with changes requested, unread mentions, every other
   open request and the open counts
+- Each row names the repository, the author and the source and target branches;
+  filter the list by what waits for you
 - Click through to the request or the repository; each one says how fresh it is
 - Read when you open the screen, at most every five minutes, or on **Refresh**.
   Mentions need notifications on; on GitHub, requests made to a team are not
