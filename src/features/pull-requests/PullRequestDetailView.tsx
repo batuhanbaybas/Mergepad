@@ -3,6 +3,7 @@ import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/atoms/button";
 import { Card } from "@/components/ui/atoms/card";
 import { Skeleton } from "@/components/ui/atoms/skeleton";
+import { BranchRoute } from "@/shared/branches/BranchRoute";
 import { errorMessage } from "@/shared/errors/commandError";
 import { DetailTabs } from "./DetailTabs";
 import type { Outcome } from "./MergeBox";
@@ -45,9 +46,14 @@ export function PullRequestDetailView(props: Props) {
               <p className="text-xs text-muted-foreground">
                 {repository.provider === "github" ? "#" : "!"}
                 {summary.number} by {summary.author}
-                {summary.isDraft && " · Draft"} · {summary.sourceBranch} →{" "}
-                {summary.targetBranch}
+                {summary.isDraft && " · Draft"}
               </p>
+              <div className="mt-1.5 flex">
+                <BranchRoute
+                  source={summary.sourceBranch}
+                  target={summary.targetBranch}
+                />
+              </div>
             </>
           )}
         </div>

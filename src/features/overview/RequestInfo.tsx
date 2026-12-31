@@ -1,8 +1,8 @@
 import { Badge } from "@/components/ui/atoms/badge";
 import { RepositoryAvatar } from "@/features/repositories";
+import { BranchRoute } from "@/shared/branches/BranchRoute";
 import { RelativeTime } from "@/shared/format/RelativeTime";
 import { toneOf } from "@/shared/format/tone";
-import { BranchRoute } from "./BranchRoute";
 import { reference, type Row } from "./items";
 
 /** Where a request is from, what it is, and who opened it. */
