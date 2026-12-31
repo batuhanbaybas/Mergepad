@@ -1,0 +1,5 @@
+# The project page is the static `docs/` folder. Basing the site there keeps
+# Netlify from installing the app's dependencies or building anything.
+[build]
+  base = "docs"
+  publish = "."
